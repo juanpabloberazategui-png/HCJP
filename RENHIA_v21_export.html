@@ -1,0 +1,3529 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0a2540">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="RENHIA">
+<link rel="manifest" href="manifest.json">
+<title>RENHIA — Registro Estandarizado de EHI en Argentina</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,500;0,9..40,700;1,9..40,400&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+:root {
+  --navy: #0a2540;
+  --navy2: #163b6e;
+  --blue: #1d6fdc;
+  --blue-light: #3b8ef5;
+  --cyan: #00c6ff;
+  --surface: #ffffff;
+  --surface2: #f0f5fc;
+  --surface3: #e4edf9;
+  --border: #c8d8ee;
+  --txt: #0d1f35;
+  --txt2: #4a6382;
+  --ok: #0c8040;
+  --ok-bg: #e6f7ee;
+  --warn: #a05c00;
+  --warn-bg: #fff7e6;
+  --err: #c0192a;
+  --err-bg: #fef0f2;
+  --tag-obl: #fde8e8;
+  --tag-obl-t: #c0192a;
+  --tag-rec: #dbeafe;
+  --tag-rec-t: #1e40af;
+  --tag-con: #fef3c7;
+  --tag-con-t: #92400e;
+  --radius: 16px;
+  --radius-sm: 10px;
+  --shadow: 0 2px 12px rgba(10,37,64,0.09);
+  --shadow-md: 0 4px 24px rgba(10,37,64,0.13);
+  --header-h: 60px;
+  --nav-h: 56px;
+  --font: 'DM Sans', system-ui, sans-serif;
+  --mono: 'DM Mono', monospace;
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  font-family: var(--font);
+  font-size: 15px;
+  color: var(--txt);
+  background: var(--surface2);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ── HEADER ── */
+header {
+  background: linear-gradient(135deg, var(--navy) 0%, var(--navy2) 100%);
+  color: #fff;
+  padding: 0 16px;
+  height: var(--header-h);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  box-shadow: 0 2px 16px rgba(0,0,0,0.25);
+}
+.logo-icon {
+  width: 36px; height: 36px;
+  background: linear-gradient(135deg, var(--blue-light), var(--cyan));
+  border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 700; font-size: 14px; letter-spacing: -0.5px;
+  flex-shrink: 0;
+}
+header h1 { margin: 0; font-size: 16px; font-weight: 700; letter-spacing: -0.3px; line-height: 1.2; }
+header p { margin: 0; font-size: 11px; opacity: 0.65; display: none; }
+.header-right { margin-left: auto; display: flex; gap: 8px; }
+.hbtn {
+  background: rgba(255,255,255,0.12);
+  border: 1px solid rgba(255,255,255,0.2);
+  color: #fff; border-radius: 10px;
+  padding: 7px 12px; font-size: 13px;
+  font-weight: 600; cursor: pointer;
+  font-family: var(--font);
+  transition: background 0.15s;
+}
+.hbtn:hover { background: rgba(255,255,255,0.2); }
+
+/* ── BOTTOM NAV (mobile) ── */
+.bottom-nav {
+  position: fixed;
+  bottom: 0; left: 0; right: 0;
+  height: var(--nav-h);
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+  display: flex;
+  z-index: 99;
+  padding-bottom: env(safe-area-inset-bottom);
+  box-shadow: 0 -4px 20px rgba(10,37,64,0.08);
+}
+.bnav-btn {
+  flex: 1; display: flex; flex-direction: column; align-items: center;
+  justify-content: center; gap: 2px; border: none;
+  background: none; color: var(--txt2); cursor: pointer;
+  font-size: 10px; font-weight: 600; letter-spacing: 0.2px;
+  font-family: var(--font); padding: 8px 4px;
+  transition: color 0.15s; position: relative;
+}
+.bnav-btn.active { color: var(--blue); }
+.bnav-btn svg { width: 22px; height: 22px; }
+.bnav-btn.active::after {
+  content: ''; position: absolute; top: 0; left: 50%; transform: translateX(-50%);
+  width: 28px; height: 3px; background: var(--blue); border-radius: 0 0 3px 3px;
+}
+
+/* ── SIDE NAV (desktop) ── */
+.sidebar {
+  display: none;
+  width: 260px;
+  background: var(--surface);
+  border-right: 1px solid var(--border);
+  padding: 16px 12px;
+  position: sticky;
+  top: var(--header-h);
+  height: calc(100vh - var(--header-h));
+  overflow-y: auto;
+}
+.sidebar .snav-group { margin-bottom: 6px; }
+.sidebar .snav-label { font-size: 11px; font-weight: 700; color: var(--txt2); letter-spacing: 0.8px; text-transform: uppercase; padding: 10px 10px 4px; }
+.snav-btn {
+  display: flex; align-items: center; gap: 10px; width: 100%;
+  text-align: left; border: none; background: none; border-radius: var(--radius-sm);
+  padding: 10px 10px; font-size: 14px; font-weight: 500;
+  color: var(--txt); cursor: pointer; font-family: var(--font);
+  transition: background 0.12s, color 0.12s;
+}
+.snav-btn:hover { background: var(--surface2); }
+.snav-btn.active { background: #e8f0fd; color: var(--blue); font-weight: 700; }
+.snav-btn svg { width: 18px; height: 18px; flex-shrink: 0; opacity: 0.7; }
+.snav-btn.active svg { opacity: 1; }
+
+/* ── LAYOUT ── */
+.app { display: flex; }
+main {
+  flex: 1; min-width: 0;
+  padding: 16px 14px calc(var(--nav-h) + 20px + env(safe-area-inset-bottom));
+  max-width: 900px;
+  margin: 0 auto;
+  width: 100%;
+}
+.section { display: none; }
+.section.active { display: block; }
+
+/* ── CARDS ── */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 18px;
+  margin-bottom: 14px;
+}
+.card-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; margin-bottom: 14px; }
+h2 { margin: 0 0 4px; color: var(--navy); font-size: 20px; font-weight: 700; letter-spacing: -0.4px; }
+h3 {
+  margin: 20px 0 10px;
+  font-size: 14px; font-weight: 700; color: var(--navy2);
+  text-transform: uppercase; letter-spacing: 0.6px;
+  display: flex; align-items: center; gap: 8px;
+}
+h3::before { content: ''; display: block; width: 3px; height: 14px; background: var(--blue); border-radius: 2px; }
+.muted { color: var(--txt2); font-size: 13px; margin: 0; }
+
+/* ── FORM NAV ── */
+.formnav { display: flex; gap: 8px; flex-wrap: nowrap; overflow-x: auto; padding-bottom: 2px; margin: 12px 0; -webkit-overflow-scrolling: touch; }
+.formnav::-webkit-scrollbar { display: none; }
+.formnav .fnbtn {
+  background: var(--surface2); color: var(--txt); border: 1px solid var(--border);
+  border-radius: 999px; padding: 7px 14px; font-size: 13px; font-weight: 600;
+  cursor: pointer; white-space: nowrap; font-family: var(--font);
+  transition: background 0.12s, color 0.12s;
+}
+.formnav .fnbtn:hover { background: var(--surface3); }
+
+/* ── FORM BLOCKS ── */
+.formblock { scroll-margin-top: calc(var(--header-h) + 12px); }
+.grid { display: grid; grid-template-columns: 1fr; gap: 10px; }
+.field:has(.checks) { grid-column: 1 / -1; }
+.field {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: #fbfdff;
+  padding: 12px;
+  transition: border-color 0.15s;
+}
+.field:focus-within { border-color: var(--blue); }
+.field.hiddenCond { opacity: 0.4; pointer-events: none; }
+.field.field-error { border-color: var(--err); background: var(--err-bg); }
+label { display: flex; justify-content: space-between; align-items: center; font-weight: 600; font-size: 13px; margin-bottom: 7px; gap: 6px; }
+label span { flex: 1; }
+.tag {
+  font-size: 10px; border-radius: 999px;
+  padding: 2px 7px; font-weight: 700; flex-shrink: 0; letter-spacing: 0.2px;
+}
+.obligatoria { background: var(--tag-obl); color: var(--tag-obl-t); }
+.recomendada { background: var(--tag-rec); color: var(--tag-rec-t); }
+.condicional { background: var(--tag-con); color: var(--tag-con-t); }
+input:not([type="checkbox"]), select, textarea {
+  width: 100%; border: 1.5px solid #dde6f0;
+  border-radius: var(--radius-sm); padding: 11px 12px;
+  font-size: 15px; background: white; font-family: var(--font);
+  color: var(--txt); transition: border-color 0.15s, box-shadow 0.15s;
+  -webkit-appearance: none; appearance: none;
+}
+input:not([type="checkbox"]):focus, select:focus, textarea:focus {
+  outline: none; border-color: var(--blue);
+  box-shadow: 0 0 0 3px rgba(29,111,220,0.12);
+}
+select {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%234a6382' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: right 12px center;
+  padding-right: 36px;
+}
+.hint { font-size: 12px; color: var(--txt2); margin-top: 6px; line-height: 1.4; }
+.checks { display: flex; flex-direction: column; gap: 8px; margin-top: 4px; }
+.checks label { font-weight: 500; margin: 0; justify-content: flex-start; gap: 10px; font-size: 14px; cursor: pointer; display: flex; align-items: center; padding: 6px 8px; border-radius: 8px; transition: background 0.12s; }
+.checks label:hover { background: var(--surface2); color: var(--blue); }
+.checks input[type="checkbox"] {
+  width: 18px; height: 18px; flex-shrink: 0; cursor: pointer;
+  accent-color: var(--blue);
+  border: 2px solid var(--border);
+  border-radius: 4px;
+  -webkit-appearance: checkbox; appearance: checkbox;
+}
+.field-msg { font-size: 11px; font-weight: 600; color: var(--err); margin-top: 5px; display: none; }
+.field-msg.show { display: block; }
+
+/* ── BUTTONS ── */
+.actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 16px; }
+button { border: none; border-radius: var(--radius-sm); padding: 11px 16px; font-weight: 700; cursor: pointer; font-size: 14px; font-family: var(--font); transition: opacity 0.15s, transform 0.1s; line-height: 1; }
+button:active { transform: scale(0.97); }
+.btn-primary { background: var(--blue); color: #fff; }
+.btn-primary:hover { background: var(--navy2); }
+.btn-secondary { background: var(--surface2); color: var(--txt); border: 1px solid var(--border); }
+.btn-danger { background: var(--err); color: #fff; }
+.btn-pdf { background: linear-gradient(135deg, #d63031, #e17055); color: #fff; }
+.btn-icon { display: flex; align-items: center; gap: 7px; }
+
+/* ── ERROR BOX ── */
+.errbox { display: none; background: var(--err-bg); color: var(--err); border: 1px solid #fca5a5; border-radius: var(--radius-sm); padding: 12px 14px; margin-top: 12px; font-size: 13px; line-height: 1.6; }
+.errbox.show { display: block; }
+.errbox ul { margin: 6px 0 0 0; padding-left: 18px; }
+
+/* ── KPIs ── */
+.kpis { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+.kpi {
+  background: linear-gradient(135deg, var(--navy) 0%, var(--navy2) 100%);
+  border-radius: var(--radius); padding: 16px;
+  color: #fff; position: relative; overflow: hidden;
+}
+.kpi::after {
+  content: ''; position: absolute; right: -10px; top: -10px;
+  width: 70px; height: 70px; border-radius: 50%;
+  background: rgba(255,255,255,0.06);
+}
+.kpi-label { font-size: 11px; font-weight: 600; opacity: 0.7; text-transform: uppercase; letter-spacing: 0.5px; }
+.kpi-value { font-size: 32px; font-weight: 700; line-height: 1.1; margin: 4px 0 2px; letter-spacing: -1px; }
+.kpi-sub { font-size: 11px; opacity: 0.6; }
+.kpi.kpi-warn { background: linear-gradient(135deg, #92400e, #b45309); }
+.kpi.kpi-ok { background: linear-gradient(135deg, #065f46, #047857); }
+.kpi.kpi-blue { background: linear-gradient(135deg, #1e40af, #2563eb); }
+
+/* ── CHARTS ── */
+.charts-grid { display: grid; grid-template-columns: 1fr; gap: 12px; }
+.chart-card.span2 { grid-column: 1 / -1; }
+.chart-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; box-shadow: var(--shadow); }
+.chart-card h4 { margin: 0 0 14px; font-size: 14px; font-weight: 700; color: var(--navy); }
+.chart-wrap { position: relative; height: 200px; }
+
+/* ── ALERTS ── */
+.quality-list { display: flex; flex-direction: column; gap: 8px; }
+.alert-item {
+  display: flex; align-items: flex-start; gap: 10px;
+  background: var(--warn-bg); border: 1px solid #fde68a;
+  border-radius: var(--radius-sm); padding: 11px 13px;
+}
+.alert-item.ok { background: var(--ok-bg); border-color: #a7f3d0; }
+.alert-icon { font-size: 16px; flex-shrink: 0; margin-top: 1px; }
+.alert-text { font-size: 13px; line-height: 1.4; }
+.alert-text strong { color: var(--warn); }
+.alert-item.ok .alert-text strong { color: var(--ok); }
+
+/* ── PATIENTS TABLE ── */
+.patients-search {
+  display: flex; gap: 8px; margin-bottom: 12px;
+}
+.patients-search input { flex: 1; }
+.ptable-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; border-radius: var(--radius-sm); border: 1px solid var(--border); }
+table { width: 100%; border-collapse: collapse; background: white; font-size: 13px; }
+th, td { padding: 10px 12px; text-align: left; vertical-align: top; white-space: nowrap; }
+th { background: #eef5ff; color: var(--navy); font-weight: 700; font-size: 12px; text-transform: uppercase; letter-spacing: 0.5px; position: sticky; top: 0; }
+td { border-top: 1px solid var(--surface3); }
+tr:hover td { background: #f8fbff; }
+.pill { display: inline-block; background: var(--surface3); border-radius: 999px; padding: 2px 8px; margin: 2px; font-size: 11px; font-weight: 600; }
+.pill.done { background: #dcfce7; color: #166534; }
+.pill.miss { background: #fee2e2; color: #991b1b; }
+.id-code { font-family: var(--mono); font-size: 12px; background: var(--surface2); border-radius: 6px; padding: 2px 7px; color: var(--navy); font-weight: 500; }
+
+/* ── ADMIN ── */
+.admin-grid { display: grid; grid-template-columns: 1fr; gap: 10px; }
+.code-display {
+  font-family: var(--mono); font-size: 22px; font-weight: 700;
+  color: var(--blue); letter-spacing: 2px; text-align: center;
+  padding: 18px; background: var(--surface2); border-radius: var(--radius-sm);
+  border: 2px dashed var(--border);
+}
+
+/* ── TOAST ── */
+.toast {
+  position: fixed; bottom: calc(var(--nav-h) + 16px + env(safe-area-inset-bottom));
+  left: 50%; transform: translateX(-50%) translateY(20px);
+  background: var(--navy); color: #fff; border-radius: 999px;
+  padding: 12px 22px; font-size: 14px; font-weight: 600;
+  box-shadow: var(--shadow-md); z-index: 1000;
+  opacity: 0; transition: opacity 0.2s, transform 0.2s;
+  pointer-events: none; white-space: nowrap;
+}
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+.toast.success { background: var(--ok); }
+.toast.error { background: var(--err); }
+
+/* ── PWA INSTALL BANNER ── */
+.pwa-banner {
+  display: none; align-items: center; gap: 12px;
+  background: linear-gradient(135deg, var(--navy), var(--navy2));
+  color: #fff; padding: 12px 16px;
+  border-radius: var(--radius); margin-bottom: 14px;
+}
+.pwa-banner.visible { display: flex; }
+.pwa-banner p { margin: 0; font-size: 13px; flex: 1; }
+.pwa-banner p strong { display: block; font-size: 14px; }
+
+/* ── DESKTOP ── */
+@media (min-width: 820px) {
+  .bottom-nav { display: none; }
+  .sidebar { display: block; }
+  main { padding: 22px; max-width: none; }
+  .grid { grid-template-columns: repeat(2, 1fr); }
+  .kpis { grid-template-columns: repeat(4, 1fr); }
+  .charts-grid { grid-template-columns: repeat(2, 1fr); }
+  .admin-grid { grid-template-columns: repeat(2, 1fr); }
+  header h1 { font-size: 18px; }
+  header p { display: block; }
+  .toast { bottom: 24px; }
+  .home-tab .tab-inner { padding: 28px 24px; }
+  .home-tab .tab-icon { font-size: 40px; }
+  .home-tab .tab-title { font-size: 18px; }
+  .home-tab .tab-desc { font-size: 13px; }
+  .pt-card { flex-wrap: nowrap; }
+}
+@media (min-width: 1100px) {
+  .grid { grid-template-columns: repeat(3, 1fr); }
+  .kpis { grid-template-columns: repeat(4, 1fr); }
+}
+
+/* ── SEGUIMIENTO LONGITUDINAL ── */
+.seg-timeline {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  margin-bottom: 14px;
+}
+.seg-age-btn {
+  border: 2px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  padding: 14px 8px 12px;
+  cursor: pointer;
+  text-align: center;
+  font-family: var(--font);
+  transition: border-color 0.15s, background 0.15s, transform 0.1s;
+  position: relative;
+}
+.seg-age-btn:active { transform: scale(0.97); }
+.seg-age-btn .age-label { font-size: 18px; font-weight: 800; color: var(--navy); letter-spacing: -0.5px; line-height: 1; }
+.seg-age-btn .age-sub { font-size: 10px; color: var(--txt2); font-weight: 600; text-transform: uppercase; letter-spacing: 0.4px; margin-top: 3px; }
+.seg-age-btn .age-status { font-size: 11px; font-weight: 700; margin-top: 8px; padding: 3px 8px; border-radius: 999px; display: inline-block; }
+.seg-age-btn.done { border-color: var(--ok); background: var(--ok-bg); }
+.seg-age-btn.done .age-label { color: var(--ok); }
+.seg-age-btn.done .age-status { background: #dcfce7; color: var(--ok); }
+.seg-age-btn.active-age { border-color: var(--blue); background: #e8f0fd; box-shadow: 0 0 0 3px rgba(29,111,220,0.15); }
+.seg-age-btn.active-age .age-label { color: var(--blue); }
+.seg-age-btn.active-age .age-status { background: #dbeafe; color: var(--blue); }
+.seg-age-btn.pending .age-status { background: var(--surface3); color: var(--txt2); }
+.seg-age-dot { position: absolute; top: 8px; right: 8px; width: 8px; height: 8px; border-radius: 50%; }
+.seg-age-btn.done .seg-age-dot { background: var(--ok); }
+.seg-age-btn.active-age .seg-age-dot { background: var(--blue); }
+.seg-form-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); overflow: hidden; }
+.seg-form-header { background: linear-gradient(135deg, var(--navy), var(--navy2)); color: #fff; padding: 16px 18px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.seg-form-header h3 { margin: 0; color: #fff; font-size: 17px; border: none; padding: 0; text-transform: none; letter-spacing: 0; }
+.seg-form-header h3::before { display: none; }
+.seg-form-header .seg-saved-at { font-size: 11px; opacity: 0.65; margin-top: 2px; }
+.seg-form-body { padding: 18px; }
+@media (max-width: 500px) { .seg-timeline { grid-template-columns: repeat(2, 1fr); } }
+
+/* ── FICHA MODAL ── */
+#fichaModal { animation: fadeIn 0.2s ease; }
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+/* ── HOME SOLAPAS ── */
+.home-tabs {
+  display: flex; gap: 0; margin-bottom: 20px;
+  border-radius: var(--radius); overflow: hidden;
+  border: 2px solid var(--blue); box-shadow: var(--shadow-md);
+}
+.home-tab {
+  flex: 1; padding: 0; border: none; background: var(--surface);
+  cursor: pointer; font-family: var(--font); transition: background 0.18s, color 0.18s;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 6px; text-align: center;
+}
+.home-tab:first-child { border-right: 2px solid var(--blue); }
+.home-tab-inner { padding: 20px 16px; width: 100%; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.home-tab.active { background: var(--blue); color: #fff; }
+.home-tab:not(.active):hover { background: var(--surface2); }
+.home-tab .tab-icon { font-size: 32px; line-height: 1; }
+.home-tab .tab-title { font-size: 16px; font-weight: 800; letter-spacing: -0.3px; }
+.home-tab .tab-desc { font-size: 12px; opacity: 0.75; line-height: 1.3; }
+.home-tab.active .tab-desc { opacity: 0.85; }
+
+.home-panel { display: none; animation: fadeIn 0.18s ease; }
+.home-panel.active { display: block; }
+
+/* Tarjeta de nuevo paciente */
+.nuevo-paciente-card {
+  background: linear-gradient(135deg, var(--navy) 0%, var(--navy2) 100%);
+  border-radius: var(--radius); padding: 24px 22px;
+  color: #fff; margin-bottom: 14px;
+  box-shadow: var(--shadow-md);
+}
+.nuevo-paciente-card h3 { color: #fff; margin: 0 0 4px; font-size: 18px; border: none; padding: 0; text-transform: none; letter-spacing: 0; }
+.nuevo-paciente-card h3::before { display: none; }
+.nuevo-paciente-card p { margin: 0 0 18px; font-size: 13px; opacity: 0.75; }
+.id-preview {
+  background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.25);
+  border-radius: var(--radius-sm); padding: 14px 18px; margin-bottom: 18px;
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+}
+.id-preview-code { font-family: var(--mono); font-size: 22px; font-weight: 800; letter-spacing: 2px; }
+.id-preview-label { font-size: 11px; opacity: 0.65; text-transform: uppercase; letter-spacing: 0.8px; }
+.btn-nuevo { background: #fff; color: var(--navy); border: none; border-radius: var(--radius-sm);
+  padding: 14px 24px; font-size: 16px; font-weight: 800; cursor: pointer; font-family: var(--font);
+  transition: transform 0.1s, box-shadow 0.1s; width: 100%; display: flex; align-items: center; justify-content: center; gap: 10px; }
+.btn-nuevo:hover { box-shadow: 0 4px 16px rgba(0,0,0,0.2); transform: translateY(-1px); }
+.btn-nuevo:active { transform: scale(0.98); }
+
+/* Búsqueda home */
+.busqueda-home-input {
+  display: flex; gap: 8px; margin-bottom: 16px;
+}
+.busqueda-home-input input { flex: 1; font-family: var(--mono); letter-spacing: 1px; }
+.busqueda-results { display: flex; flex-direction: column; gap: 10px; }
+.pt-card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius-sm); padding: 14px 16px;
+  display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
+  cursor: pointer; transition: border-color 0.15s, box-shadow 0.15s;
+}
+.pt-card:hover { border-color: var(--blue); box-shadow: 0 2px 12px rgba(29,111,220,0.12); }
+.pt-card-id { font-family: var(--mono); font-size: 14px; font-weight: 700; color: var(--navy); background: var(--surface2); border-radius: 6px; padding: 4px 10px; white-space: nowrap; }
+.pt-card-info { flex: 1; min-width: 0; }
+.pt-card-name { font-size: 13px; font-weight: 700; color: var(--txt); }
+.pt-card-meta { font-size: 11px; color: var(--txt2); margin-top: 2px; }
+.pt-card-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+.pt-card-actions button { padding: 7px 12px; font-size: 12px; font-weight: 700; border-radius: 8px; border: none; cursor: pointer; font-family: var(--font); }
+.btn-accion-ver { background: var(--surface2); color: var(--txt); border: 1px solid var(--border) !important; }
+.btn-accion-continuar { background: var(--blue); color: #fff; }
+.btn-accion-seg { background: #e8f5e9; color: #1b5e20; border: 1px solid #a5d6a7 !important; }
+.no-admin-warning {
+  background: var(--warn-bg); border: 1px solid #fde68a; border-radius: var(--radius-sm);
+  padding: 14px 16px; font-size: 13px; line-height: 1.5;
+}
+
+/* ── ETAPA BADGES ── */
+.etapa-badge {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 4px 10px; border-radius: 999px;
+  font-size: 11px; font-weight: 700; letter-spacing: 0.3px;
+}
+.etapa-badge.completa { background: #dcfce7; color: #166534; border: 1px solid #bbf7d0; }
+.etapa-badge.parcial { background: #fef3c7; color: #92400e; border: 1px solid #fde68a; }
+.etapa-badge.pendiente { background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
+.etapa-strip {
+  display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 6px;
+}
+.stage-bar {
+  background: var(--surface2); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 12px 16px; margin-bottom: 14px;
+  display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;
+}
+.stage-bar.completa { background: #f0fdf4; border-color: #86efac; }
+.stage-bar.parcial { background: #fffbeb; border-color: #fcd34d; }
+
+/* ── WIZARD DE CARGA (formulario secuencial) ── */
+#wizard_overlay {
+  position: fixed; inset: 0; z-index: 500;
+  background: var(--surface2);
+  overflow-y: auto;
+  display: none;
+  padding: 0 0 80px;
+}
+#wizard_overlay.open { display: block; }
+
+.wizard-header {
+  background: linear-gradient(135deg, var(--navy), var(--navy2));
+  color: #fff; padding: 0 16px;
+  height: 56px; display: flex; align-items: center; gap: 12px;
+  position: sticky; top: 0; z-index: 10;
+  box-shadow: 0 2px 12px rgba(0,0,0,0.25);
+}
+.wizard-header-title { flex: 1; font-size: 15px; font-weight: 700; }
+.wizard-close {
+  background: rgba(255,255,255,0.15); border: 1px solid rgba(255,255,255,0.3);
+  color: #fff; border-radius: 8px; padding: 6px 12px; font-size: 13px;
+  font-weight: 700; cursor: pointer; font-family: var(--font);
+}
+
+.wizard-progress {
+  background: var(--surface); border-bottom: 1px solid var(--border);
+  padding: 12px 16px; display: flex; gap: 4px; overflow-x: auto;
+  position: sticky; top: 56px; z-index: 9;
+  -webkit-overflow-scrolling: touch;
+}
+.wizard-progress::-webkit-scrollbar { display: none; }
+.wiz-step {
+  display: flex; flex-direction: column; align-items: center; gap: 3px;
+  min-width: 52px; cursor: default;
+}
+.wiz-step-dot {
+  width: 28px; height: 28px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 11px; font-weight: 800;
+  background: var(--surface3); color: var(--txt2);
+  border: 2px solid var(--border);
+  transition: all 0.2s;
+}
+.wiz-step.done .wiz-step-dot { background: var(--ok); color: #fff; border-color: var(--ok); }
+.wiz-step.active .wiz-step-dot { background: var(--blue); color: #fff; border-color: var(--blue); box-shadow: 0 0 0 3px rgba(29,111,220,0.2); }
+.wiz-step-label { font-size: 9px; font-weight: 700; color: var(--txt2); text-align: center; letter-spacing: 0.2px; white-space: nowrap; }
+.wiz-step.active .wiz-step-label { color: var(--blue); }
+.wiz-step.done .wiz-step-label { color: var(--ok); }
+.wiz-connector { flex: 1; height: 2px; background: var(--border); align-self: center; margin-top: -12px; min-width: 8px; }
+.wiz-connector.done { background: var(--ok); }
+
+.wizard-body { padding: 16px 14px; max-width: 900px; margin: 0 auto; }
+
+.wizard-form-actions {
+  position: sticky; bottom: 0;
+  background: var(--surface); border-top: 2px solid var(--border);
+  padding: 12px 16px; display: flex; gap: 10px; flex-wrap: wrap;
+  box-shadow: 0 -4px 20px rgba(10,37,64,0.10);
+  z-index: 9;
+}
+.btn-guardar-finalizar {
+  background: var(--surface2); color: var(--txt);
+  border: 1.5px solid var(--border); border-radius: var(--radius-sm);
+  padding: 12px 16px; font-size: 14px; font-weight: 700;
+  cursor: pointer; font-family: var(--font);
+}
+.btn-guardar-siguiente {
+  background: var(--blue); color: #fff;
+  border: none; border-radius: var(--radius-sm);
+  padding: 12px 20px; font-size: 14px; font-weight: 700;
+  cursor: pointer; font-family: var(--font); flex: 1;
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+}
+.btn-guardar-siguiente:hover { background: var(--navy2); }
+.btn-guardar-finalizar:hover { background: var(--surface3); }
+
+/* ── PRINT (PDF) ── */
+
+/* ── SECCIÓN REGISTROS ─────────────────────────────────── */
+.reg-toolbar {
+  display: flex; gap: 10px; flex-wrap: wrap;
+  margin-bottom: 16px; align-items: center;
+}
+.reg-search {
+  flex: 1; min-width: 200px;
+  padding: 10px 14px; border-radius: var(--radius-sm);
+  border: 1.5px solid var(--border); font-size: 14px;
+  font-family: var(--font); background: white;
+}
+.reg-search:focus { outline: none; border-color: var(--blue); }
+.reg-filter {
+  padding: 10px 14px; border-radius: var(--radius-sm);
+  border: 1.5px solid var(--border); font-size: 14px;
+  font-family: var(--font); background: white; cursor: pointer;
+}
+.reg-card {
+  background: white; border-radius: var(--radius);
+  border: 1.5px solid var(--border);
+  box-shadow: var(--shadow); margin-bottom: 12px;
+  overflow: hidden; transition: box-shadow 0.15s;
+}
+.reg-card:hover { box-shadow: var(--shadow-md); }
+.reg-card-header {
+  display: flex; align-items: center; gap: 12px;
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface2);
+}
+.reg-card-id {
+  font-family: var(--mono); font-size: 15px; font-weight: 700;
+  color: var(--navy); background: white;
+  border-radius: 8px; padding: 5px 12px;
+  border: 1px solid var(--border); white-space: nowrap;
+}
+.reg-card-fecha { font-size: 12px; color: var(--txt2); }
+.reg-card-badges { display: flex; gap: 6px; flex-wrap: wrap; margin-left: auto; }
+.reg-badge {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 4px 10px; border-radius: 999px;
+  font-size: 11px; font-weight: 700;
+}
+.reg-badge.ok { background: #dcfce7; color: #166534; }
+.reg-badge.warn { background: #fef3c7; color: #92400e; }
+.reg-badge.err { background: #fee2e2; color: #991b1b; }
+.reg-card-forms {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 8px; padding: 14px 16px;
+}
+.reg-form-row {
+  display: flex; align-items: center; gap: 8px;
+  padding: 8px 12px; border-radius: 8px;
+  font-size: 13px;
+  border: 1px solid transparent;
+}
+.reg-form-row.done { background: #f0fdf4; border-color: #bbf7d0; }
+.reg-form-row.pend { background: #fef2f2; border-color: #fca5a5; }
+.reg-form-icon { font-size: 16px; flex-shrink: 0; }
+.reg-form-title { flex: 1; color: var(--txt); font-weight: 500; }
+.reg-form-date { font-size: 10px; color: var(--txt2); white-space: nowrap; }
+.reg-card-actions {
+  display: flex; gap: 8px; padding: 12px 16px;
+  border-top: 1px solid var(--border);
+  background: var(--surface2); flex-wrap: wrap;
+}
+.reg-btn {
+  padding: 8px 14px; border-radius: 8px; font-size: 13px;
+  font-weight: 600; cursor: pointer; font-family: var(--font);
+  border: none; transition: opacity 0.15s; display: flex; align-items: center; gap: 6px;
+}
+.reg-btn:hover { opacity: 0.85; }
+.reg-btn.primary { background: var(--blue); color: white; }
+.reg-btn.secondary { background: white; color: var(--navy); border: 1.5px solid var(--border); }
+.reg-btn.success { background: #16a34a; color: white; }
+.reg-btn.excel { background: #217346; color: white; }
+.reg-empty { text-align: center; padding: 60px 20px; color: var(--txt2); }
+.reg-empty-icon { font-size: 48px; margin-bottom: 12px; }
+.reg-summary-bar {
+  display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 16px;
+}
+.reg-stat {
+  flex: 1; min-width: 120px;
+  background: white; border-radius: var(--radius-sm);
+  padding: 14px 16px; text-align: center;
+  border: 1.5px solid var(--border);
+}
+.reg-stat-n { font-size: 28px; font-weight: 800; color: var(--navy); }
+.reg-stat-l { font-size: 11px; color: var(--txt2); text-transform: uppercase; letter-spacing: 0.5px; margin-top: 2px; }
+.excel-export-box {
+  background: white; border-radius: var(--radius);
+  border: 2px solid #217346; padding: 20px;
+  margin-bottom: 20px;
+}
+.excel-export-box h3 { margin: 0 0 8px; color: #145a32; font-size: 16px; }
+.excel-export-box p { margin: 0 0 14px; font-size: 13px; color: var(--txt2); line-height: 1.5; }
+.excel-option-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+.excel-option {
+  display: flex; align-items: flex-start; gap: 8px;
+  padding: 10px 12px; border-radius: 8px;
+  background: #f0fdf4; border: 1px solid #bbf7d0;
+  font-size: 12px; cursor: pointer;
+}
+.excel-option input { margin-top: 2px; flex-shrink: 0; }
+
+@media print {
+  .bottom-nav, .sidebar, header, .actions, .hbtn { display: none !important; }
+  body { background: white; }
+  .card { box-shadow: none; border: 1px solid #ddd; break-inside: avoid; }
+  main { padding: 0; }
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo-icon">Rn</div>
+  <div>
+    <h1>RENHIA <span id="header_centro_name" style="font-weight:400;opacity:0.75;font-size:14px"></span></h1>
+    <p>Registro Estandarizado de EHI en Argentina · Grupo de Encefalopatía Neonatal · CEFEN · SAP</p>
+  </div>
+  <div class="header-right">
+    <button class="hbtn btn-icon" onclick="showSection('administracion')" title="Configuración del centro" style="margin-right:4px">
+      <svg viewBox="0 0 20 20" fill="currentColor" style="width:16px;height:16px"><path fill-rule="evenodd" d="M11.49 3.17c-.38-1.56-2.6-1.56-2.98 0a1.532 1.532 0 01-2.286.948c-1.372-.836-2.942.734-2.106 2.106.54.886.061 2.042-.947 2.287-1.561.379-1.561 2.6 0 2.978a1.532 1.532 0 01.947 2.287c-.836 1.372.734 2.942 2.106 2.106a1.532 1.532 0 012.287.947c.379 1.561 2.6 1.561 2.978 0a1.533 1.533 0 012.287-.947c1.372.836 2.942-.734 2.106-2.106a1.533 1.533 0 01.947-2.287c1.561-.379 1.561-2.6 0-2.978a1.532 1.532 0 01-.947-2.287c.836-1.372-.734-2.942-2.106-2.106a1.532 1.532 0 01-2.287-.947zM10 13a3 3 0 100-6 3 3 0 000 6z" clip-rule="evenodd"/></svg>
+    </button>
+    <button class="hbtn btn-icon" onclick="showSection('dashboard');setTimeout(()=>switchHomeTab('busqueda'),80)" title="Buscar paciente">
+      <svg viewBox="0 0 20 20" fill="currentColor" style="width:16px;height:16px"><path d="M9 6a3 3 0 11-6 0 3 3 0 016 0zM17 6a3 3 0 11-6 0 3 3 0 016 0zM12.93 17c.046-.327.07-.66.07-1a6.97 6.97 0 00-1.5-4.33A5 5 0 0119 16v1h-6.07zM6 11a5 5 0 015 5v1H1v-1a5 5 0 015-5z"/></svg>
+      <span id="ptCount" style="font-size:13px">0</span>
+    </button>
+  </div>
+</header>
+
+<!-- Bottom Navigation (mobile) -->
+<nav class="bottom-nav">
+  <button class="bnav-btn active" data-target="dashboard">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+    Inicio
+  </button>
+  <button class="bnav-btn" data-target="seguimiento">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+    Seguimiento
+  </button>
+  <button class="bnav-btn" data-target="registros">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+    Registros
+  </button>
+  <button class="bnav-btn" data-target="menu">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></svg>
+    Más
+  </button>
+</nav>
+
+<div class="app">
+  <!-- Sidebar (desktop) -->
+  <aside class="sidebar">
+    <div class="snav-group">
+      <div class="snav-label">Principal</div>
+      <button class="snav-btn active" data-target="dashboard">
+        <svg viewBox="0 0 20 20" fill="currentColor"><path d="M10.707 2.293a1 1 0 00-1.414 0l-7 7a1 1 0 001.414 1.414L4 10.414V17a1 1 0 001 1h2a1 1 0 001-1v-2a1 1 0 011-1h2a1 1 0 011 1v2a1 1 0 001 1h2a1 1 0 001-1v-6.586l.293.293a1 1 0 001.414-1.414l-7-7z"/></svg>
+        Inicio
+      </button>
+    </div>
+    <div class="snav-group">
+      <div class="snav-label">Etapa 2 — Seguimiento</div>
+      <button class="snav-btn" data-target="seguimiento">
+        <svg viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M3 3a1 1 0 000 2v8a2 2 0 002 2h2.586l-1.293 1.293a1 1 0 101.414 1.414L10 15.414l2.293 2.293a1 1 0 001.414-1.414L12.414 15H15a2 2 0 002-2V5a1 1 0 100-2H3zm11 4a1 1 0 10-2 0v4a1 1 0 102 0V7zm-3 1a1 1 0 10-2 0v3a1 1 0 102 0V8zM8 9a1 1 0 00-2 0v2a1 1 0 102 0V9z" clip-rule="evenodd"/></svg>
+        Seguimiento (F8)
+      </button>
+    </div>
+    <div class="snav-group">
+      <div class="snav-label">Registros y exportación</div>
+      <button class="snav-btn" data-target="registros">
+        <svg viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M4 4a2 2 0 012-2h4.586A2 2 0 0112 2.586L15.414 6A2 2 0 0116 7.414V16a2 2 0 01-2 2H6a2 2 0 01-2-2V4zm2 6a1 1 0 011-1h6a1 1 0 110 2H7a1 1 0 01-1-1zm1 3a1 1 0 100 2h6a1 1 0 100-2H7z" clip-rule="evenodd"/></svg>
+        Registros y exportación
+      </button>
+    </div>
+    <div class="snav-group">
+      <div class="snav-label">Sistema</div>
+      <button class="snav-btn" data-target="administracion">
+        <svg viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M11.49 3.17c-.38-1.56-2.6-1.56-2.98 0a1.532 1.532 0 01-2.286.948c-1.372-.836-2.942.734-2.106 2.106.54.886.061 2.042-.947 2.287-1.561.379-1.561 2.6 0 2.978a1.532 1.532 0 01.947 2.287c-.836 1.372.734 2.942 2.106 2.106a1.532 1.532 0 012.287.947c.379 1.561 2.6 1.561 2.978 0a1.533 1.533 0 012.287-.947c1.372.836 2.942-.734 2.106-2.106a1.533 1.533 0 01.947-2.287c1.561-.379 1.561-2.6 0-2.978a1.532 1.532 0 01-.947-2.287c.836-1.372-.734-2.942-2.106-2.106a1.532 1.532 0 01-2.287-.947zM10 13a3 3 0 100-6 3 3 0 000 6z" clip-rule="evenodd"/></svg>
+        Administración
+      </button>
+    </div>
+  </aside>
+
+  <main>
+    <!-- PWA banner -->
+    <div class="pwa-banner" id="pwaBanner">
+      <div style="font-size:24px">📱</div>
+      <p><strong>Instalar RENHIA</strong>Agregá la app a tu pantalla de inicio para usarla sin conexión.</p>
+      <button class="btn-primary" style="white-space:nowrap;flex-shrink:0" onclick="installPWA()">Instalar</button>
+      <button class="btn-secondary" style="flex-shrink:0;padding:8px" onclick="dismissPWA()">✕</button>
+    </div>
+
+    <!-- HOME PRINCIPAL CON SOLAPAS -->
+    <section id="dashboard" class="section active">
+
+      <!-- Solapas -->
+      <div class="home-tabs">
+        <button class="home-tab active" id="tab_carga" onclick="switchHomeTab('carga')">
+          <div class="home-tab-inner">
+            <div class="tab-icon">📋</div>
+            <div class="tab-title">Carga de datos</div>
+            <div class="tab-desc">Registrar nuevo paciente o continuar una carga iniciada</div>
+          </div>
+        </button>
+        <button class="home-tab" id="tab_busqueda" onclick="switchHomeTab('busqueda')">
+          <div class="home-tab-inner">
+            <div class="tab-icon">🔍</div>
+            <div class="tab-title">Búsqueda</div>
+            <div class="tab-desc">Buscar paciente para ver ficha o continuar carga</div>
+          </div>
+        </button>
+      </div>
+
+      <!-- PANEL: Carga de datos -->
+      <div class="home-panel active" id="panel_carga">
+        <!-- Sin admin configurado -->
+        <div id="carga_sin_admin" style="display:none">
+          <div class="no-admin-warning">
+            ⚠️ <strong>Primero configure el centro.</strong> Antes de registrar pacientes, debe configurar el nombre del centro y el número de institución en <a href="#" onclick="showSection('administracion');return false" style="color:var(--blue);font-weight:700">Administración</a>. El sistema generará el ID RENHIA automáticamente.
+          </div>
+        </div>
+        <!-- Con admin configurado -->
+        <div id="carga_con_admin" style="display:none">
+          <div class="nuevo-paciente-card">
+            <h3>Nuevo paciente</h3>
+            <p>El ID se asigna automáticamente según la configuración del centro. Al iniciar la carga se reserva el número y avanza la secuencia.</p>
+            <div class="id-preview">
+              <div>
+                <div class="id-preview-label">Próximo ID RENHIA</div>
+                <div class="id-preview-code" id="home_id_preview">—</div>
+              </div>
+              <div style="font-size:12px;opacity:0.7;text-align:right">
+                <div id="home_centro_preview" style="font-weight:600"></div>
+                <div id="home_seq_preview"></div>
+              </div>
+            </div>
+            <button class="btn-nuevo" onclick="iniciarNuevoPaciente()">
+              <svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z" clip-rule="evenodd"/></svg>
+              Iniciar carga — Formulario 1
+            </button>
+          </div>
+
+          <!-- Pacientes con Etapa 1 incompleta -->
+          <div class="card" id="carga_incompletos_card" style="display:none">
+            <h2 style="font-size:16px;margin-bottom:4px">⏳ Cargas en curso — Etapa 1</h2>
+            <p class="muted" style="margin-bottom:12px">Pacientes con formularios F1–F7 pendientes</p>
+            <div id="carga_incompletos_list"></div>
+          </div>
+          <!-- Pacientes con Etapa 2 incompleta -->
+          <div class="card" id="carga_seg_card" style="display:none">
+            <h2 style="font-size:16px;margin-bottom:4px">⏳ Cargas en curso — Etapa 2</h2>
+            <p class="muted" style="margin-bottom:12px">Pacientes con seguimiento pendiente (dados de alta como Vivo)</p>
+            <div id="carga_seg_list"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PANEL: Búsqueda -->
+      <div class="home-panel" id="panel_busqueda">
+        <div class="card">
+          <h2>Buscar paciente</h2>
+          <p class="muted" style="margin-bottom:14px">Ingresá el ID RENHIA o parte del mismo para encontrar al paciente. Desde los resultados podés ver la ficha completa o continuar cualquier carga pendiente.</p>
+          <div class="busqueda-home-input">
+            <input type="search" id="homeSearch" placeholder="Ej.: 06-001-26-00001 o parte del ID…"
+              oninput="this.value=this.value.toUpperCase();renderHomeBusqueda()" autocomplete="off">
+            <button class="btn-primary" onclick="renderHomeBusqueda()" style="white-space:nowrap;padding:0 18px">🔍 Buscar</button>
+          </div>
+          <div id="home_busqueda_results"></div>
+        </div>
+      </div>
+
+      <!-- Dashboard clínico (debajo de los paneles, siempre visible) -->
+      <div id="etapa_banner" style="display:none;margin-top:4px"></div>
+      <div class="card" style="margin-top:4px">
+        <div class="card-header">
+          <div>
+            <h2>Dashboard clínico</h2>
+            <p class="muted" id="dash_centro_label">Grupo de Encefalopatía Neonatal — CEFEN — SAP</p>
+          </div>
+        </div>
+        <div id="kpis" class="kpis"></div>
+      </div>
+      <div class="charts-grid" id="chartsGrid"></div>
+      <div class="card">
+        <h2>Alertas de calidad</h2>
+        <div id="quality" class="quality-list"></div>
+      </div>
+    </section>
+
+    <!-- CLÍNICOS -->
+    <section id="clinicos" class="section">
+      <div class="card">
+        <h2>Etapa 1 — Formularios clínicos</h2>
+        <p class="muted">F1: Datos perinatales · F2: Reanimación · F3: Diagnóstico EHI</p>
+        <div class="formnav" id="nav_clinicos"></div>
+      </div>
+      <div id="forms_clinicos"></div>
+    </section>
+
+    <!-- HIPOTERMIA -->
+    <section id="hipotermia" class="section">
+      <div class="card">
+        <h2>Etapa 1 — Hipotermia y Evolución</h2>
+        <p class="muted">F4: Hipotermia terapéutica · F5: Evolución UCIN · F6: Neuroimágenes</p>
+        <div class="formnav" id="nav_hipotermia"></div>
+      </div>
+      <div id="forms_hipotermia"></div>
+    </section>
+
+    <!-- SEGUIMIENTO -->
+    <section id="seguimiento" class="section">
+
+      <!-- Paso 1: búsqueda por ID -->
+      <div class="card" id="seg_busqueda">
+        <h2>Etapa 2 — Seguimiento longitudinal</h2>
+        <p class="muted" style="margin-bottom:14px">
+          Este módulo está diseñado para ser completado <strong>por cualquier profesional</strong>, en cualquier momento posterior al alta, sin necesidad de acceder a los formularios clínicos originales.<br>
+          Cada evaluación queda vinculada al paciente mediante su <strong>ID RENHIA</strong> y corresponde a una edad específica: 6, 12, 18 o 24 meses.
+        </p>
+        <div style="display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap">
+          <div style="flex:1;min-width:200px">
+            <label style="display:block;font-weight:700;font-size:13px;margin-bottom:6px">ID RENHIA del paciente</label>
+            <input id="seg_id_input" type="text" placeholder="Ej.: 06-001-26-00001" style="font-family:var(--mono);letter-spacing:1px"
+              oninput="this.value=this.value.toUpperCase()" onkeydown="if(event.key==='Enter')buscarPacienteSeg()">
+          </div>
+          <button class="btn-primary" onclick="buscarPacienteSeg()" style="height:44px;padding:0 20px">
+            🔍 Buscar paciente
+          </button>
+        </div>
+        <div id="seg_error" class="errbox" style="margin-top:10px"></div>
+      </div>
+
+      <!-- Paso 2: resumen del paciente + evaluaciones (se muestra luego de buscar) -->
+      <div id="seg_contenido" style="display:none">
+
+        <!-- Resumen mínimo del paciente -->
+        <div class="card" style="border-left:4px solid var(--blue)">
+          <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px">
+            <div>
+              <div style="font-size:11px;font-weight:700;color:var(--txt2);text-transform:uppercase;letter-spacing:0.6px;margin-bottom:4px">Paciente vinculado</div>
+              <div id="seg_resumen" style="display:flex;gap:16px;flex-wrap:wrap;align-items:center"></div>
+            </div>
+            <button class="btn-secondary" style="font-size:13px" onclick="limpiarBusquedaSeg()">✕ Cambiar paciente</button>
+          </div>
+        </div>
+
+        <!-- Aviso -->
+        <div style="background:var(--warn-bg);border:1px solid #fde68a;border-radius:var(--radius-sm);padding:12px 14px;margin-bottom:14px;font-size:13px;display:flex;gap:10px;align-items:flex-start">
+          <span style="font-size:18px;flex-shrink:0">ℹ️</span>
+          <div>
+            <strong>Evaluaciones por edad</strong><br>
+            Cada control corresponde a una visita de seguimiento distinta. Completá la evaluación correspondiente a la edad actual del paciente. Las evaluaciones previas quedan guardadas y pueden consultarse o editarse.
+          </div>
+        </div>
+
+        <!-- Timeline de edades -->
+        <div class="seg-timeline" id="seg_timeline"></div>
+
+        <!-- Formulario activo -->
+        <div id="seg_form_activo"></div>
+
+      </div>
+    </section>
+
+
+    <!-- ALTA -->
+    <section id="alta" class="section">
+      <div class="card">
+        <h2>Etapa 1 — Alta del paciente</h2>
+        <p class="muted">F7: Outcome hospitalario, estado al egreso y plan de seguimiento.</p>
+        <div class="formnav" id="nav_alta"></div>
+      </div>
+      <div id="forms_alta"></div>
+    </section>
+
+    <!-- PACIENTES -->
+    <section id="pacientes" class="section">
+      <div class="card">
+        <h2>Pacientes registrados</h2>
+        <p class="muted">Base de datos local. <strong>Etapa 1</strong> (F1–F7): internación · <strong>Etapa 2</strong> (F8): seguimiento longitudinal.</p>
+        <div class="patients-search">
+          <input type="search" id="ptSearch" placeholder="Buscar por ID, centro..." oninput="renderPatients()">
+        </div>
+        <div id="patientsTable"></div>
+      </div>
+    </section>
+
+    <!-- MENU (mobile extra) -->
+    <section id="menu" class="section">
+      <div class="card">
+        <h2>Más opciones</h2>
+        <div style="display:flex;flex-direction:column;gap:10px;margin-top:8px">
+          <button class="btn-secondary" style="text-align:left;padding:14px 16px" onclick="showSection('dashboard');setTimeout(()=>switchHomeTab('busqueda'),80)">
+            🔍 Buscar paciente
+          </button>
+          <button class="btn-secondary" style="text-align:left;padding:14px 16px" onclick="showSection('administracion')">
+            ⚙️ Administración del centro
+          </button>
+        </div>
+      </div>
+      <div class="card">
+        <h2>Exportación / respaldo</h2>
+        <div class="actions" style="flex-direction:column">
+          <button class="btn-primary btn-icon" onclick="downloadJSON()">
+            <svg width="16" height="16" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M3 17a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm3.293-7.707a1 1 0 011.414 0L9 10.586V3a1 1 0 112 0v7.586l1.293-1.293a1 1 0 111.414 1.414l-3 3a1 1 0 01-1.414 0l-3-3a1 1 0 010-1.414z" clip-rule="evenodd"/></svg>
+            Exportar JSON
+          </button>
+          <button class="btn-secondary btn-icon" onclick="downloadCSV()">
+            <svg width="16" height="16" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M3 17a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm3.293-7.707a1 1 0 011.414 0L9 10.586V3a1 1 0 112 0v7.586l1.293-1.293a1 1 0 111.414 1.414l-3 3a1 1 0 01-1.414 0l-3-3a1 1 0 010-1.414z" clip-rule="evenodd"/></svg>
+            Exportar CSV (Stata/R/SPSS)
+          </button>
+          <button class="btn-secondary btn-icon" onclick="document.getElementById('importFile').click()">
+            📂 Importar JSON
+          </button>
+          <input id="importFile" type="file" accept=".json" style="display:none" onchange="importJSON(event)">
+          <button class="btn-danger" onclick="clearAll()">🗑️ Borrar base local</button>
+        </div>
+      </div>
+    </section>
+
+
+    <!-- REGISTROS Y EXPORTACIÓN -->
+    <section id="registros" class="section">
+      <h2 style="margin-bottom:4px">📋 Registros y exportación</h2>
+      <p class="muted" style="margin-bottom:16px">Fichas completas de cada paciente, descarga de PDF y exportación de la base de datos.</p>
+
+      <!-- EXPORTACIÓN EXCEL -->
+      <div class="excel-export-box">
+        <h3>📊 Exportar base de datos — Excel</h3>
+        <p>El archivo Excel contiene <strong>una fila por paciente</strong> y <strong>una columna por variable</strong> con etiquetas claras y valores codificados de forma consistente. Es la base estadística del registro RENHIA. Las variables de tipo <em>checkbox</em> se expanden en columnas binarias (0/1) para análisis en Stata, SPSS o R.</p>
+        <div class="excel-option-grid">
+          <label class="excel-option"><input type="checkbox" id="xopt_labels" checked> <span><strong>Incluir etiquetas</strong><br>Segunda fila con nombre largo de cada variable</span></label>
+          <label class="excel-option"><input type="checkbox" id="xopt_blanks"> <span><strong>Incluir vacíos explícitos</strong><br>Celdas vacías marcadas como <code>ND</code></span></label>
+          <label class="excel-option"><input type="checkbox" id="xopt_meta" checked> <span><strong>Hoja de metadatos</strong><br>Diccionario de variables con tipo, opciones y capa RENHIA</span></label>
+          <label class="excel-option"><input type="checkbox" id="xopt_stats" checked> <span><strong>Hoja de resumen</strong><br>N, completitud, distribución rápida por variable clave</span></label>
+        </div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap">
+          <button class="reg-btn excel" onclick="exportExcelCompleto()">
+            <svg width="16" height="16" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M3 17a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm3.293-7.707a1 1 0 011.414 0L9 10.586V3a1 1 0 112 0v7.586l1.293-1.293a1 1 0 111.414 1.414l-3 3a1 1 0 01-1.414 0l-3-3a1 1 0 010-1.414z" clip-rule="evenodd"/></svg>
+            Descargar RENHIA_basedatos.xlsx
+          </button>
+          <button class="reg-btn secondary" onclick="downloadCSV()">
+            <svg width="14" height="14" viewBox="0 0 20 20" fill="currentColor"><path d="M9 2a1 1 0 000 2h2a1 1 0 100-2H9z"/><path fill-rule="evenodd" d="M4 5a2 2 0 012-2 3 3 0 003 3h2a3 3 0 003-3 2 2 0 012 2v11a2 2 0 01-2 2H6a2 2 0 01-2-2V5zm3 4a1 1 0 000 2h.01a1 1 0 100-2H7zm3 0a1 1 0 000 2h3a1 1 0 100-2h-3zm-3 4a1 1 0 100 2h.01a1 1 0 100-2H7zm3 0a1 1 0 100 2h3a1 1 0 100-2h-3z" clip-rule="evenodd"/></svg>
+            CSV Stata/R/SPSS
+          </button>
+        </div>
+      </div>
+
+      <!-- BÚSQUEDA Y FILTROS -->
+      <div class="reg-toolbar">
+        <input type="text" class="reg-search" id="reg_search" placeholder="🔍  Buscar por ID, centro o fecha…" oninput="renderRegistros()">
+        <select class="reg-filter" id="reg_filter_etapa" onchange="renderRegistros()">
+          <option value="">Todos los estados</option>
+          <option value="completa">✓ Etapa 1 completa</option>
+          <option value="incompleta">⚠ Etapa 1 incompleta</option>
+        </select>
+        <select class="reg-filter" id="reg_sort" onchange="renderRegistros()">
+          <option value="desc">Más recientes primero</option>
+          <option value="asc">Más antiguos primero</option>
+          <option value="id">Ordenar por ID</option>
+        </select>
+      </div>
+
+      <!-- RESUMEN -->
+      <div class="reg-summary-bar" id="reg_summary_bar"></div>
+
+      <!-- LISTA DE REGISTROS -->
+      <div id="reg_list"></div>
+    </section>
+
+    <!-- ADMINISTRACIÓN -->
+    <section id="administracion" class="section">
+      <div class="card">
+        <h2>Administración del centro</h2>
+        <p class="muted">Configuración del centro tratante e ID RENHIA.</p>
+        <div class="admin-grid" style="margin-top:14px">
+          <div class="field">
+            <label><span>Provincia</span></label>
+            <select id="admin_provincia">
+              <option value="02">02 — CABA</option><option value="06">06 — Buenos Aires</option>
+              <option value="10">10 — Catamarca</option><option value="14">14 — Córdoba</option>
+              <option value="18">18 — Corrientes</option><option value="22">22 — Chaco</option>
+              <option value="26">26 — Chubut</option><option value="30">30 — Entre Ríos</option>
+              <option value="34">34 — Formosa</option><option value="38">38 — Jujuy</option>
+              <option value="42">42 — La Pampa</option><option value="46">46 — La Rioja</option>
+              <option value="50">50 — Mendoza</option><option value="54">54 — Misiones</option>
+              <option value="58">58 — Neuquén</option><option value="62">62 — Río Negro</option>
+              <option value="66">66 — Salta</option><option value="70">70 — San Juan</option>
+              <option value="74">74 — San Luis</option><option value="78">78 — Santa Cruz</option>
+              <option value="82">82 — Santa Fe</option><option value="86">86 — Santiago del Estero</option>
+              <option value="90">90 — Tucumán</option><option value="94">94 — Tierra del Fuego</option>
+            </select>
+          </div>
+          <div class="field"><label><span>N° de centro (CTR)</span></label><input id="admin_ctr" type="number" min="1" max="999" placeholder="001"></div>
+          <div class="field"><label><span>Nombre del centro</span></label><input id="admin_nombre" placeholder="Ej.: Hospital Garrahan"></div>
+          <div class="field"><label><span>Año de nacimiento</span></label><input id="admin_ano" type="number" placeholder="2026"></div>
+          <div class="field"><label><span>Próximo n° secuencial (NNNNN)</span></label><input id="admin_seq" type="number" min="1"><div class="hint">Se incrementa automáticamente con cada nuevo paciente registrado.</div></div>
+        </div>
+        <div style="margin-top:14px">
+          <div class="code-display" id="admin_codigo">—</div>
+          <p class="hint" style="text-align:center;margin-top:8px">Formato: PP-CTR-AA-NNNNN</p>
+        </div>
+        <div class="actions">
+          <button class="btn-primary" onclick="saveAdmin()">💾 Guardar configuración</button>
+          <button class="btn-secondary" onclick="habilitarModAdmin()">✏️ Modificar</button>
+          <button class="btn-secondary" onclick="suggestCode()">🔄 Recalcular código</button>
+        </div>
+        <div id="admin_lock_msg" class="hint" style="margin-top:8px;display:none;color:var(--ok);font-weight:600">✓ Configuración guardada. El número secuencial se incrementará automáticamente con cada nuevo paciente.</div>
+      </div>
+      <div class="card">
+        <h2>Exportación / respaldo</h2>
+        <div class="actions">
+          <button class="btn-primary btn-icon" onclick="downloadJSON()">⬇️ JSON</button>
+          <button class="btn-secondary btn-icon" onclick="downloadCSV()">⬇️ CSV (Stata)</button>
+          <button class="btn-secondary" onclick="document.getElementById('importFile2').click()">📂 Importar</button>
+          <input id="importFile2" type="file" accept=".json" style="display:none" onchange="importJSON(event)">
+          <button class="btn-danger" onclick="clearAll()">🗑️ Borrar todo</button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<!-- WIZARD DE CARGA SECUENCIAL (overlay) -->
+<div id="wizard_overlay">
+  <div class="wizard-header">
+    <button class="wizard-close" onclick="cerrarWizard()">← Inicio</button>
+    <div class="wizard-header-title" id="wizard_title">Carga de datos</div>
+    <div style="font-size:11px;opacity:0.7" id="wizard_id_label"></div>
+  </div>
+  <div class="wizard-progress" id="wizard_progress"></div>
+  <div class="wizard-body" id="wizard_body"></div>
+  <div class="wizard-form-actions" id="wizard_actions"></div>
+</div>
+
+<script>
+// ─── DATA ───────────────────────────────────────────────────────
+const FORMS=[{"id":"f1","group":"clinicos","title":"Formulario 1 — Datos perinatales","subtitle":"Condiciones maternas, embarazo/parto, evento hipóxico, estado clínico inicial y gases.","sections":[["Identificación",[["id_paciente","ID RENHIA","text",null,"obligatoria","Formato PP-CTR-AA-NNNNN. Ej.: 06-001-26-00001"],["centro","Centro tratante","text",null,"obligatoria","Institución donde nace o se interna el paciente."],["fecha_nacimiento","Fecha y hora de nacimiento","datetime-local",null,"obligatoria","Fecha/hora exacta de nacimiento."]]],["Caracterización del recién nacido",[["edad_gestacional","Edad gestacional (semanas)","number",null,"obligatoria","Criterio RENHIA: 35–44 semanas."],["peso_nacer","Peso al nacer (g)","number",null,"obligatoria","Mínimo 1800 g."],["sexo","Sexo biológico","select",["Masculino","Femenino","Indeterminado"],"obligatoria",""]]],["Condiciones maternas",[["edad_materna","Edad materna (años)","number",null,"recomendada",""],["patologias_maternas","Patologías maternas relevantes","checkbox",["Ninguna","Hipertensión arterial","Preeclampsia/eclampsia","Diabetes pregestacional","Diabetes gestacional","Infección materna","Corioamnionitis","Fiebre intraparto","Hemorragia materna","Trombofilia","Colestasis","Otra"],"recomendada","Selección múltiple."],["fiebre_materna","Fiebre materna ≥38 °C","select",["Sí","No","No registrado"],"recomendada","Durante trabajo de parto/parto."]]],["Embarazo y parto",[["tipo_parto","Tipo de parto","select",["Vaginal","Cesárea con trabajo de parto","Cesárea sin trabajo de parto","Fórceps","Falla de fórceps","Cesárea de emergencia"],"obligatoria",""],["liquido_meconial","Líquido meconial","select",["Sí","No","No registrado"],"recomendada",""],["monitoreo_fetal_alterado","Monitoreo fetal alterado","select",["Sí","No","No registrado"],"recomendada",""]]],["Evento hipóxico",[["evento_hipoxico","Evento hipóxico identificado","select",["Sí","No"],"obligatoria",""],["tipo_evento_hipoxico","Tipo de evento hipóxico","select",["DPPNI","Prolapso de cordón","Bradicardia fetal sostenida","Ruptura uterina","Distocia de hombros","Paro/colapso materno","Compresión de cordón","Otro"],"condicional","Completar si evento_hipoxico = Sí."]]],["Estado clínico al nacer",[["apgar_1","Apgar 1 minuto","number",null,"obligatoria","Rango 0–10."],["apgar_5","Apgar 5 minutos","number",null,"obligatoria","Rango 0–10."],["apgar_10","Apgar 10 minutos","number",null,"recomendada","Rango 0–10."]]],["Gases en sangre",[["ph_cordon","pH cordón / primera hora","number",null,"obligatoria",""],["be","Base excess","number",null,"obligatoria",""],["lactato","Lactato","number",null,"recomendada","Primera hora."]]],["Red asistencial",[["condicion_nacimiento","Condición de nacimiento","select",["Inborn","Outborn"],"recomendada",""],["centro_nacimiento","Centro de nacimiento","text",null,"condicional","Completar si outborn."],["tiempo_traslado","Tiempo de traslado (horas)","number",null,"condicional","Horas desde nacimiento hasta ingreso."]]]]},{"id":"f2","group":"clinicos","title":"Formulario 2 — Recepción y reanimación","subtitle":"Intervenciones en sala de partos, monitoreo y transición a UCIN.","sections":[["Intervenciones de reanimación",[["id_paciente","ID RENHIA","text",null,"obligatoria",""],["vpp","Ventilación a presión positiva","select",["Sí","No"],"obligatoria",""],["intubacion","Intubación endotraqueal","select",["Sí","No"],"obligatoria",""],["compresiones_toracicas","Compresiones torácicas","select",["Sí","No"],"obligatoria",""],["adrenalina","Adrenalina","select",["Sí","No"],"obligatoria",""],["dosis_adrenalina","Dosis de adrenalina","number",null,"condicional","Completar si adrenalina = Sí."],["via_adrenalina","Vía de administración de adrenalina","select",["Endotraqueal","Intravenosa"],"condicional","Completar si adrenalina = Sí."]]],["Tiempos críticos",[["tiempo_ventilacion_efectiva","Tiempo a ventilación efectiva (min)","number",null,"obligatoria",""],["tiempo_reanimacion_total","Tiempo total de reanimación (min)","number",null,"recomendada",""]]],["Monitoreo",[["spo2_inicial","SpO₂ inicial (%)","number",null,"recomendada",""],["fio2_maxima","FiO₂ máxima","number",null,"recomendada",""],["glucemia_30min","Glucemia en primeros 30 min (mg/dL)","number",null,"recomendada","Primer control glucémico post-nacimiento."],["temperatura_ingreso","Temperatura al ingreso a UCIN (°C)","number",null,"recomendada","Temperatura axilar o rectal al ingreso."]]],["Transición a UCIN",[["edad_ingreso_ucin","Edad al ingreso a UCIN (min)","number",null,"obligatoria",""]]]]},{"id":"f3","group":"clinicos","title":"Formulario 3 — Diagnóstico de EHI","subtitle":"Evaluación neurológica clínica, convulsiones, aEEG/EEG y clasificación final.","sections":[["Evaluación neurológica",[["id_paciente","ID RENHIA","text",null,"obligatoria",""],["sarnat_conciencia","Conciencia (Sarnat)","select",["Normal (0)","Hiperalerta (1)","Letárgico (2)","Coma (3)"],"obligatoria",""],["sarnat_convulsiones","Convulsiones (Sarnat)","select",["Ausentes (0)","Presentes (1)"],"obligatoria",""],["sarnat_tono","Tono (Sarnat)","select",["Normal (0)","Hipotonía leve (1)","Hipotonía marcada (2)"],"obligatoria",""],["sarnat_reflejo_moro","Reflejo de Moro (Sarnat)","select",["Normal (0)","Parcial (1)","Ausente (2)"],"obligatoria",""],["sarnat_pupilas","Pupilas (Sarnat)","select",["Reactivas (0)","Midriasis/Miosis (1)","No reactivas (2)"],"obligatoria",""],["sarnat_respiracion","Respiración (Sarnat)","select",["Normal (0)","Irregular (1)","Apnea (2)"],"obligatoria",""],["sarnat","Clasificación Sarnat (calculada)","text",null,"obligatoria","Se calcula automáticamente según los ítems."]]],["Convulsiones",[["convulsiones_clinicas","Convulsiones clínicas","select",["Sí","No"],"obligatoria",""],["convulsiones_eeg","Convulsiones EEG/aEEG","select",["Sí","No","No realizado"],"recomendada",""]]],["Monitoreo neurológico",[["aeeg_realizado","aEEG realizado","select",["Sí","No"],"recomendada",""],["resultado_aeeg","Resultado aEEG","select",["Normal","Moderadamente anormal","Severamente anormal","Burst suppression","Convulsiones eléctricas"],"condicional","Completar si aEEG = Sí."]]],["Criterios diagnósticos",[["cumple_criterios_ehi","Cumple criterios EHI","select",["Sí","No"],"obligatoria",""],["severidad_ehi_final","Severidad EHI final","select",["Leve","Moderado","Grave"],"obligatoria",""],["thompson_score","Puntaje Thompson (0–22)","number",null,"recomendada","Escala de Thompson: 0–22. Normal < 3 · Moderado 3–10 · Grave > 10."]]]]},{"id":"f4","group":"hipotermia","title":"Formulario 4 — Hipotermia terapéutica","subtitle":"Indicación, oportunidad, modalidad, control térmico y eventos adversos.","sections":[["Indicación",[["id_paciente","ID RENHIA","text",null,"obligatoria",""],["candidato_ht","Candidato a HT","select",["Sí","No"],"obligatoria",""],["criterio_inclusion_ht","Criterio de inclusión HT","checkbox",["Clínico (Sarnat/Thompson)","Bioquímico (pH/EB)","Neurológico (aEEG/EEG)"],"recomendada",""]]],["Inicio de hipotermia",[["ht_realizada","HT realizada","select",["Sí","No"],"obligatoria",""],["inicio_ht","Fecha/hora de inicio HT","datetime-local",null,"condicional",""],["tiempo_a_ht","Tiempo a HT (min)","number",null,"condicional","Alerta si >360 min."]]],["Modalidad",[["tipo_ht","Tipo de HT","select",["Corporal total","Selectiva"],"condicional",""],["metodo_ht","Método HT","select",["Servo-controlado","Manual","Pasiva inicial + servo-controlada"],"condicional",""]]],["Control térmico",[["temperatura_objetivo","Temperatura objetivo (°C)","number",null,"condicional","Habitualmente 33–34 °C."],["estabilidad_termica","Estabilidad térmica","select",["Adecuada","Inadecuada","No evaluable"],"recomendada",""],["fin_ht","Fecha/hora de finalización de HT","datetime-local",null,"condicional",""]]],["Eventos adversos",[["eventos_adversos_ht","Eventos adversos asociados","select",["Sí","No"],"recomendada",""],["tipo_evento_adverso","Tipo de evento adverso","checkbox",["Arritmias","Bradicardia significativa","Coagulopatía","Trombocitopenia","Hipotensión","Hipoglucemia","Alteración electrolítica","Sangrado","Lesión cutánea","Otro"],"condicional",""],["inicio_rewarming","Fecha/hora de inicio del rewarming","datetime-local",null,"condicional",""],["complicaciones_rewarming","Complicaciones durante rewarming","checkbox",["Hipertermia de rebote","Convulsiones","Hipertensión","Bradicardia","Hipotensión","Otra","Sin complicaciones"],"condicional",""],["motivo_no_ht","Motivo de no HT","select",["Fuera de ventana","EHI leve","Malformación","No disponible","Familia rechaza","Contraindicación clínica","Otro"],"condicional","Completar si candidato = Sí y HT = No."]]],["Manejo Outborn",[["metodo_enfriamiento_outborn","Método de enfriamiento en centro de origen (Outborn)","select",["No aplicó","Pasivo (retirar mantas/ropa)","Activo (bolsas de frío, etc.)","Servo-controlado"],"condicional","Completar si condición_nacimiento = Outborn."],["traslado_termico","Traslado con hipotermia","select",["Activo (servo-controlado)","Pasivo","No aplicó"],"condicional",""]]]]},{"id":"f5","group":"hipotermia","title":"Formulario 5 — Evolución en UCIN","subtitle":"Soporte respiratorio, hemodinámico, neurológico, metabólico e internación.","sections":[["Soporte respiratorio",[["id_paciente","ID RENHIA","text",null,"obligatoria",""],["soporte_respiratorio_max","Soporte respiratorio máximo","select",["Aire ambiente","Oxígeno bajo flujo","CPAP","VNI","VM convencional","HFOV","ECMO"],"obligatoria",""],["ventilacion_invasiva","Ventilación invasiva","select",["Sí","No"],"recomendada",""],["dias_ventilacion_invasiva","Días de ventilación invasiva","number",null,"recomendada",""]]],["Soporte hemodinámico",[["drogas_vasoactivas","Drogas vasoactivas","select",["Sí","No"],"obligatoria",""],["tipo_droga_vasoactiva","Tipo de droga vasoactiva","checkbox",["Dopamina","Dobutamina","Adrenalina","Noradrenalina","Milrinona","Vasopresina","Hidrocortisona","Otra"],"condicional",""],["numero_drogas_vasoactivas","N° de drogas vasoactivas","number",null,"condicional",""],["hipotension_clinica","Hipotensión clínica","select",["Sí","No","No registrado"],"recomendada",""]]],["Manejo neurológico",[["anticonvulsivantes","Anticonvulsivantes","select",["Sí","No"],"obligatoria",""],["numero_anticonvulsivantes","N° anticonvulsivantes","number",null,"condicional",""]]],["Alteraciones metabólicas",[["acidosis_persistente","Acidosis persistente","select",["Sí","No","No registrado"],"recomendada",""],["hipoglucemia","Hipoglucemia","select",["Sí","No","No registrado"],"recomendada",""]]],["Evolución",[["dias_internacion_ucin","Días de internación UCIN","number",null,"obligatoria",""]]]]},{"id":"f6","group":"hipotermia","title":"Formulario 6 — Neuroimágenes","subtitle":"Ecografía cerebral, resonancia magnética y clasificación global.","sections":[["Ecografía cerebral",[["id_paciente","ID RENHIA","text",null,"obligatoria",""],["eco_cerebral_realizada","Ecografía cerebral realizada","select",["Sí","No"],"recomendada",""],["resultado_eco_cerebral","Resultado eco cerebral","select",["Normal","Hemorragia","Edema","Leucomalacia","Otros"],"condicional",""]]],["Resonancia magnética",[["rmn_realizada","RMN realizada","select",["Sí","No"],"obligatoria",""],["dia_rmn","Día de vida de RMN","number",null,"condicional",""],["patron_lesion_rmn","Patrón de lesión RMN","select",["Normal","Ganglios basales/tálamo","Cortical","Sustancia blanca","Difusa/global","Cerebelo","Otros"],"condicional",""],["severidad_lesion_rmn","Severidad lesión RMN","select",["Leve","Moderada","Severa","No aplica"],"condicional",""],["score_lesion_rmn","Score lesión RMN","number",null,"recomendada",""]]],["Interpretación global",[["resultado_neuroimagen_global","Resultado neuroimagen global","select",["Normal","Anormal leve","Anormal moderado","Anormal severo"],"obligatoria",""]]]]},{"id":"f7","group":"alta","title":"Formulario 7 — Alta del paciente","subtitle":"Outcome hospitalario, condición clínica al alta y plan de seguimiento.","sections":[["Resultado al alta",[["id_paciente","ID RENHIA","text",null,"obligatoria",""],["sobrevida_alta","Sobrevida al alta","select",["Vivo","Fallecido"],"obligatoria",""],["edad_alta","Edad al alta (días)","number",null,"obligatoria",""]]],["Estado neurológico",[["estado_neurologico_alta","Estado neurológico al alta","select",["Normal","Leve alteración","Moderada","Severa"],"obligatoria",""]]],["Soporte y dependencia",[["soporte_respiratorio_alta","Soporte respiratorio al alta","select",["No requiere","Oxígeno","VM","Traqueostomía"],"recomendada",""],["via_alimentacion_alta","Vía de alimentación al alta","select",["Oral","Sonda nasogástrica","Gastrostomía","Parenteral"],"recomendada",""]]],["Medicación",[["medicacion_alta","Medicación al alta","select",["Sí","No"],"recomendada",""],["tipo_medicacion","Tipo de medicación","checkbox",["Anticonvulsivantes","Relajantes/antiespásticos","Cardiovasculares","Diuréticos","Suplementos","Otro"],"condicional",""],["especialidades_alta","Especialidades para seguimiento","checkbox",["Neonatología","Neurología infantil","Neurodesarrollo","Kinesiología/fisiatría","Fonoaudiología","Nutrición","Oftalmología","Audiología/ORL","Trabajo social","Otro"],"recomendada",""]]]]},{"id":"f8","group":"seguimiento","title":"Formulario 8 — Seguimiento","subtitle":"Neurodesarrollo, secuelas neurológicas, función motora, visión/audición y contexto social.","sections":[["Control",[["id_paciente","ID RENHIA","text",null,"obligatoria",""],["seguimiento_realizado","Seguimiento realizado","select",["Sí","No"],"obligatoria",""],["edad_seguimiento","Edad al seguimiento (meses)","number",null,"condicional",""]]],["Evaluación del desarrollo",[["evaluacion_neurodesarrollo","Evaluación formal de neurodesarrollo","select",["Sí","No"],"recomendada",""],["resultado_neurodesarrollo","Resultado global","select",["Normal","Leve alteración","Moderada","Severa"],"condicional",""],["instrumento_neurodesarrollo","Instrumento","select",["Bayley-III","Bayley-IV","Griffiths","PEDS","HINE","Otro"],"condicional",""],["puntaje_cognitivo","Puntaje cognitivo","number",null,"condicional","Referencia 100±15."],["puntaje_motor","Puntaje motor","number",null,"condicional","Referencia 100±15."],["puntaje_lenguaje","Puntaje lenguaje","number",null,"condicional","Referencia 100±15."]]],["Secuelas neurológicas",[["paralisis_cerebral","Parálisis cerebral","select",["Sí","No","No evaluado"],"recomendada",""],["gmfcs","GMFCS","select",["Nivel I","Nivel II","Nivel III","Nivel IV","Nivel V","No aplicable","No evaluado"],"recomendada",""],["epilepsia","Epilepsia","select",["Sí","No","No evaluado"],"recomendada",""]]],["Resultado global",[["estado_funcional_global","Estado funcional global","select",["Normal","Discapacidad leve","Discapacidad moderada","Discapacidad severa"],"obligatoria",""],["hipoacusia","Hipoacusia","select",["Sí bilateral","Sí unilateral","No","No evaluado"],"recomendada",""],["alteracion_visual","Alteración visual relevante","select",["Sí","No","No evaluado"],"recomendada",""],["nivel_socioeconomico","Nivel socioeconómico familiar","select",["Bajo","Medio","Alto","No registrado"],"recomendada",""]]]]}];
+
+let DB = JSON.parse(localStorage.getItem('renhia_db_v3') || '{"patients":{},"admin":{}}');
+const $ = id => document.getElementById(id);
+
+function persist() {
+  localStorage.setItem('renhia_db_v3', JSON.stringify(DB));
+  renderDashboard(); renderPatients(); renderHomePanel();
+  // Si la sección Registros está activa, actualizarla también
+  if (document.getElementById('registros')?.classList.contains('active')) renderRegistros();
+  $('ptCount').textContent = Object.keys(DB.patients).length;
+}
+
+// ─── TOAST ──────────────────────────────────────────────────────
+function showToast(msg, type='success') {
+  const t = $('toast'); t.textContent = msg;
+  t.className = `toast ${type} show`;
+  setTimeout(() => t.classList.remove('show'), 2800);
+}
+
+// ─── SECTION NAV ────────────────────────────────────────────────
+function showSection(name) {
+  // Redirigir sección legacy "pacientes" a la solapa de búsqueda en home
+  if (name === 'pacientes') {
+    showSection('dashboard');
+    setTimeout(() => switchHomeTab('busqueda'), 80);
+    return;
+  }
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  $(name)?.classList.add('active');
+  document.querySelectorAll('.snav-btn, .bnav-btn').forEach(b => {
+    b.classList.toggle('active', b.dataset.target === name);
+  });
+  window.scrollTo(0, 0);
+  if (name === 'dashboard') {
+    renderHomePanel();
+    renderHomeBusqueda();
+  }
+  if (name === 'registros') {
+    renderRegistros();
+  }
+}
+
+document.querySelectorAll('.snav-btn, .bnav-btn').forEach(b => {
+  b.onclick = () => showSection(b.dataset.target);
+});
+
+// ─── FIELD HTML ─────────────────────────────────────────────────
+function fieldHTML(f) {
+  const [name, label, type, opts, req, hint] = f;
+  const tag = `<span class="tag ${req}">${req === 'obligatoria' ? 'OBL' : req === 'recomendada' ? 'REC' : 'COND'}<\/span>`;
+  const common = `data-name="${name}" data-req="${req}"`;
+  if (type === 'select')
+    return `<div class="field" ${common}><label><span>${label}<\/span>${tag}<\/label><select id="${name}"><option value="">Seleccionar…<\/option>${opts.map(o=>`<option value="${o}">${o}<\/option>`).join('')}<\/select>${hint?`<div class="hint">${hint}<\/div>`:''}<div class="field-msg" id="msg_${name}"><\/div><\/div>`;
+  if (type === 'checkbox')
+    return `<div class="field" ${common}><label><span>${label}<\/span>${tag}<\/label><div class="checks" id="${name}">${opts.map(o=>`<label><input type="checkbox" value="${o}"> <span>${o}<\/span><\/label>`).join('')}<\/div>${hint?`<div class="hint">${hint}<\/div>`:''}<\/div>`;
+  const step = (name.includes('ph')||name.includes('be')||name.includes('lactato')||name.includes('temperatura')||name.includes('fio2')) ? ' step="0.01"' : '';
+  const isComputed = ['sarnat'].includes(name);
+  const readonlyAttr = isComputed ? ' readonly style="background:#f0f5fc;font-weight:700;color:var(--navy);cursor:default"' : '';
+  const minAttr = name==='edad_gestacional' ? ' min="35" max="44"' : name==='peso_nacer' ? ' min="1800"' : name.includes('apgar') ? ' min="0" max="10"' : '';
+  return `<div class="field" ${common}><label><span>${label}<\/span>${tag}<\/label><input id="${name}" type="${type}"${step}${readonlyAttr}${minAttr}><div class="field-msg" id="msg_${name}"><\/div>${hint?`<div class="hint">${hint}<\/div>`:''}<\/div>`;
+}
+
+function renderForms() {
+  FORMS.forEach(form => {
+    const dest = $('forms_' + form.group), nav = $('nav_' + form.group);
+    if (!dest) return;
+    if (nav) {
+      const b = document.createElement('button');
+      b.className = 'fnbtn'; b.textContent = form.title.split('—')[0].trim();
+      b.onclick = () => $('block_' + form.id).scrollIntoView({behavior:'smooth'});
+      nav.appendChild(b);
+    }
+    let html = `<div class="card formblock" id="block_${form.id}">
+      <div class="card-header">
+        <div><h2>${form.title}<\/h2><p class="muted">${form.subtitle}<\/p><\/div>
+        <button class="btn-pdf btn-icon" style="white-space:nowrap;font-size:13px" onclick="exportFormPDF('${form.id}')">
+          <svg width="14" height="14" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M6 2a2 2 0 00-2 2v12a2 2 0 002 2h8a2 2 0 002-2V7.414A2 2 0 0015.414 6L12 2.586A2 2 0 0010.586 2H6zm5 6a1 1 0 10-2 0v3.586l-1.293-1.293a1 1 0 10-1.414 1.414l3 3a1 1 0 001.414 0l3-3a1 1 0 00-1.414-1.414L11 11.586V8z" clip-rule="evenodd"/><\/svg>
+          PDF
+        <\/button>
+      <\/div>`;
+    form.sections.forEach(sec => {
+      html += `<h3>${sec[0]}<\/h3><div class="grid">${sec[1].map(fieldHTML).join('')}<\/div>`;
+    });
+    html += `<div id="err_${form.id}" class="errbox"><\/div>
+      <div class="actions">
+        <button class="btn-primary" onclick="saveForm('${form.id}')">💾 Guardar<\/button>
+        <button class="btn-secondary" onclick="loadForm('${form.id}')">📂 Cargar por ID<\/button>
+        <button class="btn-secondary" onclick="copySuggestedId('${form.id}')">🔑 Asignar ID automático<\/button>
+        <button class="btn-secondary" onclick="clearForm('${form.id}')">🗑 Limpiar<\/button>
+      <\/div><\/div>`;
+    dest.insertAdjacentHTML('beforeend', html);
+  });
+  bindConditionals();
+  bindInlineValidation();
+  autoFillAdminFields();
+  // Auto-trigger Sarnat/Thompson calculation when their inputs change
+  ['sarnat_conciencia','sarnat_convulsiones','sarnat_tono','sarnat_reflejo_moro','sarnat_pupilas','sarnat_respiracion'].forEach(f => {
+    const el = $(f); if(el) el.addEventListener('change', calcSarnat);
+  });
+  // Thompson listeners removed (score manual)
+}
+
+// ─── FIELD ACCESS ────────────────────────────────────────────────
+function allFields(form) { return form.sections.flatMap(s => s[1]); }
+function val(f) {
+  const [name,,type] = f;
+  if (type === 'checkbox') return [...document.querySelectorAll(`#${CSS.escape(name)} input:checked`)].map(x=>x.value).join('|');
+  return ($( name)?.value || '').trim();
+}
+function setVal(f, v) {
+  const [name,,type] = f;
+  if (type === 'checkbox') { document.querySelectorAll(`#${CSS.escape(name)} input`).forEach(x => x.checked = String(v||'').split('|').includes(x.value)); }
+  else if ($(name)) $(name).value = v || '';
+}
+
+// ─── VALIDATIONS ─────────────────────────────────────────────────
+const VALID_PROVINCIAS = ['02','06','10','14','18','22','26','30','34','38','42','46','50','54','58','62','66','70','74','78','82','86','90','94'];
+
+function validations(formId, data) {
+  let e = [];
+  // Limpiar el ID de espacios y caracteres invisibles
+  const rawId = (data.id_paciente || '').trim().replace(/\s+/g, '');
+  data.id_paciente = rawId;
+  if (!/^\d{2}-\d{1,3}-\d{2}-\d{5}$/.test(rawId))
+    e.push('ID RENHIA inválido. Formato requerido: PP-CTR-AA-NNNNN.');
+  else {
+    const pp = rawId.slice(0,2);
+    if (!VALID_PROVINCIAS.includes(pp)) e.push('Código de provincia PP no válido (INDEC).');
+  }
+  const form = FORMS.find(x => x.id === formId);
+  allFields(form).filter(f => f[4] === 'obligatoria').forEach(f => {
+    if (!data[f[0]]) e.push(`Campo obligatorio faltante: "${f[1]}".`);
+  });
+  ['apgar_1','apgar_5','apgar_10'].forEach(k => {
+    if (data[k] !== undefined && data[k] !== '' && (+data[k] < 0 || +data[k] > 10))
+      e.push(`Apgar fuera de rango 0–10: ${k}.`);
+  });
+  if (data.edad_gestacional && (+data.edad_gestacional < 35 || +data.edad_gestacional > 44)) e.push('⚠️ Edad gestacional fuera de rango permitido (35–44 semanas).');
+  if (data.ph_cordon && (+data.ph_cordon < 6.5 || +data.ph_cordon > 7.5)) e.push('pH fuera de rango esperado 6.5–7.5.');
+  if (data.thompson_score && (+data.thompson_score < 0 || +data.thompson_score > 22)) e.push('Thompson score fuera de rango 0–22.');
+  if (data.tiempo_a_ht && +data.tiempo_a_ht > 360) e.push('⚠️ Tiempo a HT mayor a 360 minutos (fuera de ventana terapéutica).');
+  if (data.dias_ventilacion_invasiva && data.dias_internacion_ucin && +data.dias_ventilacion_invasiva > +data.dias_internacion_ucin) e.push('Días de VM invasiva no puede superar días de internación UCIN.');
+  if (data.temperatura_objetivo && (+data.temperatura_objetivo < 32 || +data.temperatura_objetivo > 35)) e.push('⚠️ Temperatura objetivo fuera del rango habitual 32–35 °C.');
+  if (data.peso_nacer && (+data.peso_nacer < 1800 || +data.peso_nacer > 6000)) e.push('Peso al nacer fuera del rango esperado 1800–6000 g.');
+  if (data.spo2_inicial && (+data.spo2_inicial < 0 || +data.spo2_inicial > 100)) e.push('SpO₂ fuera de rango 0–100%.');
+  return e;
+}
+
+function bindInlineValidation() {
+  document.querySelectorAll('input[type=number]').forEach(el => {
+    el.addEventListener('input', () => validateField(el));
+  });
+}
+
+function validateField(el) {
+  const name = el.id;
+  const msgEl = $('msg_' + name);
+  if (!msgEl) return;
+  let msg = '';
+  const v = parseFloat(el.value);
+  if (name.includes('apgar') && !isNaN(v) && (v < 0 || v > 10)) msg = 'Rango válido: 0–10';
+  if (name === 'ph_cordon' && !isNaN(v) && (v < 6.5 || v > 7.5)) msg = 'Rango esperado: 6.5–7.5';
+  if (name === 'thompson_score' && !isNaN(v) && (v < 0 || v > 22)) msg = 'Rango válido: 0–22';
+  if (name === 'temperatura_objetivo' && !isNaN(v) && (v < 32 || v > 35)) msg = 'Rango habitual: 32–35 °C';
+  if (name === 'tiempo_a_ht' && !isNaN(v) && v > 360) msg = '⚠️ Fuera de ventana terapéutica (>6h)';
+  if (name === 'peso_nacer' && !isNaN(v) && (v < 1800 || v > 6000)) msg = 'Rango esperado: 1800–6000 g';
+  if (name === 'edad_gestacional' && !isNaN(v) && v < 35) { msg = '⚠️ EG < 35 semanas: fuera de criterio RENHIA'; el.value = ''; }
+  if (name === 'edad_gestacional' && !isNaN(v) && v > 44) { msg = '⚠️ EG > 44 semanas: verificar'; el.value = ''; }
+  if (name === 'glucemia_30min' && !isNaN(v) && (v < 10 || v > 600)) msg = 'Rango esperado: 10–600 mg/dL';
+  if (name === 'temperatura_ingreso' && !isNaN(v) && (v < 30 || v > 41)) msg = 'Rango esperado: 30–41 °C';
+  el.closest('.field').classList.toggle('field-error', !!msg);
+  msgEl.textContent = msg;
+  msgEl.classList.toggle('show', !!msg);
+}
+
+// ─── SAVE / LOAD / CLEAR ─────────────────────────────────────────
+function saveForm(formId) {
+  const form = FORMS.find(x => x.id === formId), data = {};
+  allFields(form).forEach(f => data[f[0]] = val(f));
+  const errs = validations(formId, data);
+  const box = $('err_' + formId);
+  if (errs.length) {
+    box.innerHTML = '<ul>' + errs.map(e=>`<li>${e}<\/li>`).join('') + '<\/ul>';
+    box.classList.add('show');
+    box.scrollIntoView({behavior:'smooth', block:'nearest'});
+    return;
+  }
+  box.classList.remove('show');
+  const id = data.id_paciente;
+  if (!id) { box.innerHTML = '<ul><li>ID RENHIA requerido para guardar.<\/li><\/ul>'; box.classList.add('show'); return; }
+  DB.patients[id] = DB.patients[id] || {id_paciente: id, created_at: new Date().toISOString()};
+  // Merge with existing data to preserve fields from other forms
+  const prev = DB.patients[id][formId] || {};
+  data._saved_at = new Date().toISOString();
+  data._prev_saved_at = prev._saved_at || null;
+  DB.patients[id][formId] = data;
+  DB.patients[id].updated_at = new Date().toISOString();
+  persist();
+  // Show save feedback with timestamp
+  showToast(`✓ ${form.title.split('—')[0].trim()} guardado · ${new Date().toLocaleTimeString('es-AR')}`);
+  // Update form header to show last saved
+  const block = $('block_' + formId);
+  if(block) {
+    let savedEl = block.querySelector('.form-saved-stamp');
+    if (!savedEl) {
+      savedEl = document.createElement('div');
+      savedEl.className = 'form-saved-stamp';
+      savedEl.style.cssText = 'font-size:11px;color:var(--ok);font-weight:600;margin-top:4px';
+      block.querySelector('.card-header div').appendChild(savedEl);
+    }
+    savedEl.textContent = '✓ Guardado: ' + new Date().toLocaleString('es-AR');
+  }
+}
+
+function loadForm(formId) {
+  const id = prompt('Ingrese ID RENHIA');
+  if (!id) return;
+  const p = DB.patients[id.toUpperCase().trim()];
+  if (!p) { showToast('Paciente no encontrado', 'error'); return; }
+  const form = FORMS.find(x => x.id === formId);
+  const formData = p[formId] || {};
+  allFields(form).forEach(f => setVal(f, formData[f[0]]));
+  applyConditionals();
+  autoFillAdminFields();
+  const savedAt = formData._saved_at ? new Date(formData._saved_at).toLocaleString('es-AR') : 'sin datos previos';
+  showToast(`Paciente ${id.toUpperCase().trim()} cargado · ${savedAt}`);
+  // Show stamp
+  const block = $('block_' + formId);
+  if(block && formData._saved_at) {
+    let savedEl = block.querySelector('.form-saved-stamp');
+    if (!savedEl) {
+      savedEl = document.createElement('div');
+      savedEl.className = 'form-saved-stamp';
+      savedEl.style.cssText = 'font-size:11px;color:var(--blue);font-weight:600;margin-top:4px';
+      block.querySelector('.card-header div').appendChild(savedEl);
+    }
+    savedEl.textContent = '📂 Última edición: ' + new Date(formData._saved_at).toLocaleString('es-AR');
+  }
+}
+
+function clearForm(formId) {
+  allFields(FORMS.find(x => x.id === formId)).forEach(f => setVal(f, ''));
+}
+
+function copySuggestedId(formId) {
+  if (!DB.admin?.nombre) { showToast('Configure el centro primero (Administración)', 'error'); showSection('administracion'); return; }
+  const id = $('admin_codigo')?.textContent?.trim() || '';
+  if (!id || id === '—') { showToast('Configure administración primero', 'error'); return; }
+  const form = FORMS.find(x => x.id === formId);
+  const idf = allFields(form).find(f => f[0] === 'id_paciente');
+  setVal(idf, id);
+  showToast('ID asignado: ' + id);
+  // Auto-increment only if this is a new patient (f1)
+  if (formId === 'f1') nextSeq();
+}
+
+function autoFillId(formId) {
+  if (!DB.admin?.nombre) return;
+  const form = FORMS.find(x => x.id === formId);
+  if (!form) return;
+  const idf = allFields(form).find(f => f[0] === 'id_paciente');
+  const existing = val(idf);
+  if (!existing) {
+    const id = $('admin_codigo')?.textContent?.trim() || '';
+    if (id && id !== '—') setVal(idf, id);
+  }
+}
+
+function autoFillAdminFields() {
+  const a = DB.admin || {};
+  if (!a.nombre) return;
+  // Auto-fill "centro" field in F1 with configured center name (always overwrite when admin is set)
+  const centroEl = $('centro');
+  if (centroEl) {
+    centroEl.value = a.nombre;
+    centroEl.readOnly = true;
+    centroEl.style.background = '#f0f5fc';
+    centroEl.style.cursor = 'default';
+    centroEl.title = 'Centro configurado en Administración. Para cambiar, use "Modificar" en la sección Administración.';
+  }
+}
+
+// ─── CONDITIONALS ────────────────────────────────────────────────
+function bindConditionals() {
+  document.addEventListener('change', e => {
+    applyConditionals();
+    // Auto-calc Sarnat/Thompson when any of their fields change
+    const sarnatFields = ['sarnat_conciencia','sarnat_convulsiones','sarnat_tono','sarnat_reflejo_moro','sarnat_pupilas','sarnat_respiracion'];
+    const thFields = ['th_tono','th_nivel_conciencia','th_convulsiones','th_postura','th_reflejo_moro','th_agarre','th_succion','th_fontanela','th_respiracion'];
+    if (sarnatFields.includes(e.target.id)) calcSarnat();
+    if (thFields.includes(e.target.id)) calcThompson();
+  });
+  applyConditionals();
+}
+function applyConditionals() {
+  const tc = (field, ctrl, need) => {
+    // Find field container by data-name (works for all types) or by child element id
+    let card = document.querySelector(`.field[data-name="${field}"]`);
+    if (!card) {
+      const fieldEl = document.querySelector(`#${CSS.escape(field)}`);
+      if (fieldEl) card = fieldEl.closest('.field');
+    }
+    if (!card) return;
+    const ctrlEl = document.querySelector(`#${CSS.escape(ctrl)}`);
+    const ctrlVal = ctrlEl ? ctrlEl.value : '';
+    card.classList.toggle('hiddenCond', ctrlVal !== need);
+  };
+  tc('tipo_evento_hipoxico','evento_hipoxico','Sí');
+  tc('centro_nacimiento','condicion_nacimiento','Outborn');
+  tc('tiempo_traslado','condicion_nacimiento','Outborn');
+  tc('dosis_adrenalina','adrenalina','Sí');
+  tc('resultado_aeeg','aeeg_realizado','Sí');
+  ['inicio_ht','tiempo_a_ht','tipo_ht','metodo_ht','temperatura_objetivo'].forEach(x=>tc(x,'ht_realizada','Sí'));
+  tc('tipo_evento_adverso','eventos_adversos_ht','Sí');
+  tc('motivo_no_ht','ht_realizada','No');
+  tc('tipo_droga_vasoactiva','drogas_vasoactivas','Sí');
+  tc('numero_drogas_vasoactivas','drogas_vasoactivas','Sí');
+  tc('numero_anticonvulsivantes','anticonvulsivantes','Sí');
+  tc('resultado_eco_cerebral','eco_cerebral_realizada','Sí');
+  ['dia_rmn','patron_lesion_rmn','severidad_lesion_rmn','score_lesion_rmn'].forEach(x=>tc(x,'rmn_realizada','Sí'));
+  tc('tipo_medicacion','medicacion_alta','Sí');
+  tc('edad_seguimiento','seguimiento_realizado','Sí');
+  ['resultado_neurodesarrollo','instrumento_neurodesarrollo','puntaje_cognitivo','puntaje_motor','puntaje_lenguaje'].forEach(x=>tc(x,'evaluacion_neurodesarrollo','Sí'));
+  // HT extra fields
+  ['fin_ht','inicio_rewarming','complicaciones_rewarming'].forEach(x=>tc(x,'ht_realizada','Sí'));
+  tc('via_adrenalina','adrenalina','Sí');
+  // Outborn
+  ['metodo_enfriamiento_outborn','traslado_termico'].forEach(x=>tc(x,'condicion_nacimiento','Outborn'));
+  // Sarnat auto-calc
+  calcSarnat();
+  calcThompson();
+}
+
+function calcSarnat() {
+  const getVal = id => { const el = $(id); return el ? el.value : ''; };
+  const fields = ['sarnat_conciencia','sarnat_convulsiones','sarnat_tono','sarnat_reflejo_moro','sarnat_pupilas','sarnat_respiracion'];
+  if (!fields.every(f => $(f))) return;
+  const vals = fields.map(f => getVal(f));
+  if (!vals.every(v => v)) return;
+  // Extract numeric score from parenthetical notation
+  const scores = vals.map(v => { const m = v.match(/\((\d+)\)/); return m ? +m[1] : 0; });
+  const total = scores.reduce((a,b) => a+b, 0);
+  const sarnatEl = $('sarnat');
+  if (!sarnatEl) return;
+  if (total <= 3) sarnatEl.value = 'Leve';
+  else if (total <= 6) sarnatEl.value = 'Moderado';
+  else sarnatEl.value = 'Grave';
+}
+
+function calcThompson() {
+  // Thompson score se ingresa manualmente (0-22)
+}
+
+// ─── SEGUIMIENTO LONGITUDINAL ────────────────────────────────────
+const SEG_EDADES = [
+  { key: 'seg_6m',  label: '6',  sub: 'meses', titulo: 'Evaluación a los 6 meses' },
+  { key: 'seg_12m', label: '12', sub: 'meses', titulo: 'Evaluación a los 12 meses' },
+  { key: 'seg_18m', label: '18', sub: 'meses', titulo: 'Evaluación a los 18 meses' },
+  { key: 'seg_24m', label: '24', sub: 'meses', titulo: 'Evaluación a los 24 meses' },
+];
+
+// Campos del formulario de seguimiento (sin id_paciente, se maneja aparte)
+const SEG_CAMPOS = [
+  { sec: 'Control de la visita', fields: [
+    ['fecha_visita',       'Fecha de la visita',              'date',   null, 'obligatoria', ''],
+    ['profesional',        'Profesional que realiza la evaluación', 'text', null, 'recomendada', ''],
+    ['centro_seguimiento', 'Centro de seguimiento',           'text',   null, 'recomendada', ''],
+  ]},
+  { sec: 'Evaluación del desarrollo', fields: [
+    ['evaluacion_neurodesarrollo', 'Evaluación formal de neurodesarrollo', 'select', ['Sí','No'], 'recomendada', 'Ej.: Bayley, Griffiths.'],
+    ['resultado_neurodesarrollo',  'Resultado global',    'select', ['Normal','Leve alteración','Moderada','Severa'], 'condicional', ''],
+    ['instrumento_neurodesarrollo','Instrumento',         'select', ['Bayley-III','Bayley-IV','Griffiths','PEDS','HINE','Otro'], 'condicional', ''],
+    ['puntaje_cognitivo',          'Puntaje cognitivo',   'number', null, 'condicional', 'Referencia 100±15.'],
+    ['puntaje_motor',              'Puntaje motor',       'number', null, 'condicional', 'Referencia 100±15.'],
+    ['puntaje_lenguaje',           'Puntaje lenguaje',    'number', null, 'condicional', 'Referencia 100±15.'],
+  ]},
+  { sec: 'Secuelas neurológicas', fields: [
+    ['paralisis_cerebral', 'Parálisis cerebral', 'select', ['Sí','No','No evaluado'], 'recomendada', ''],
+    ['gmfcs',              'GMFCS',              'select', ['Nivel I','Nivel II','Nivel III','Nivel IV','Nivel V','No aplicable','No evaluado'], 'recomendada', ''],
+    ['epilepsia',          'Epilepsia',          'select', ['Sí','No','No evaluado'], 'recomendada', 'Crisis recurrentes no provocadas.'],
+  ]},
+  { sec: 'Resultado global y comorbilidades', fields: [
+    ['estado_funcional_global', 'Estado funcional global',      'select', ['Normal','Discapacidad leve','Discapacidad moderada','Discapacidad severa'], 'obligatoria', ''],
+    ['hipoacusia',              'Hipoacusia',                   'select', ['Sí bilateral','Sí unilateral','No','No evaluado'], 'recomendada', ''],
+    ['alteracion_visual',       'Alteración visual relevante',  'select', ['Sí','No','No evaluado'], 'recomendada', ''],
+    ['nivel_socioeconomico',    'Nivel socioeconómico familiar','select', ['Bajo','Medio','Alto','No registrado'], 'recomendada', ''],
+  ]},
+  { sec: 'Observaciones', fields: [
+    ['observaciones', 'Observaciones clínicas libres', 'textarea', null, 'recomendada', 'Notas relevantes para este control.'],
+  ]},
+];
+
+let segPacienteActivo = null;
+let segEdadActiva = null;
+
+function buscarPacienteSeg() {
+  const id = ($('seg_id_input').value || '').trim().toUpperCase();
+  const errBox = $('seg_error');
+  if (!id) { errBox.innerHTML = 'Ingrese un ID RENHIA.'; errBox.classList.add('show'); return; }
+  if (!/^\d{2}-\d{1,3}-\d{2}-\d{5}$/.test(id)) {
+    errBox.innerHTML = 'Formato inválido. Debe ser PP-CTR-AA-NNNNN (ej.: 06-001-26-00001).';
+    errBox.classList.add('show'); return;
+  }
+  const p = DB.patients[id];
+  if (!p) {
+    errBox.innerHTML = `Paciente <strong>${id}<\/strong> no encontrado en la base local. Verificá el ID o importá los datos del centro tratante.`;
+    errBox.classList.add('show'); return;
+  }
+  errBox.classList.remove('show');
+  segPacienteActivo = id;
+  mostrarResumenSeg(p);
+  renderTimelineSeg();
+  $('seg_contenido').style.display = 'block';
+  // Auto-seleccionar primera edad sin datos
+  const primera = SEG_EDADES.find(e => !p[e.key]) || SEG_EDADES[0];
+  abrirEdadSeg(primera.key);
+}
+
+function mostrarResumenSeg(p) {
+  const e1ok = etapa1Completa(p);
+  const items = [
+    { icon: '🪪', label: 'ID', value: p.id_paciente },
+    { icon: '🏥', label: 'Centro', value: p.f1?.centro || DB.admin?.nombre || '—' },
+    { icon: '📅', label: 'Nacimiento', value: p.f1?.fecha_nacimiento ? p.f1.fecha_nacimiento.replace('T',' ').slice(0,16) : '—' },
+    { icon: '🧬', label: 'EHI', value: p.f3?.severidad_ehi_final || '—' },
+    { icon: '❄️', label: 'HT', value: p.f4?.ht_realizada || '—' },
+    { icon: e1ok?'✅':'⚠️', label: 'Etapa 1', value: e1ok ? 'Completa' : 'Incompleta' },
+  ];
+  $('seg_resumen').innerHTML = items.map(i =>
+    `<div style="display:flex;align-items:center;gap:5px;font-size:13px">
+      <span>${i.icon}<\/span>
+      <span style="color:var(--txt2)">${i.label}:<\/span>
+      <strong style="font-family:${i.label==='ID'?'var(--mono)':'inherit'}">${i.value}<\/strong>
+    <\/div>`
+  ).join('');
+}
+
+function renderTimelineSeg() {
+  const p = DB.patients[segPacienteActivo];
+  $('seg_timeline').innerHTML = SEG_EDADES.map(e => {
+    const done = !!(p && p[e.key]);
+    const active = e.key === segEdadActiva;
+    const savedAt = done && p[e.key]._saved_at ? new Date(p[e.key]._saved_at).toLocaleDateString('es-AR') : '';
+    return `<button class="seg-age-btn ${done?'done':''} ${active?'active-age':'pending'}" onclick="abrirEdadSeg('${e.key}')">
+      <div class="seg-age-dot"><\/div>
+      <div class="age-label">${e.label}<\/div>
+      <div class="age-sub">${e.sub}<\/div>
+      <div class="age-status">${done ? (active?'✏️ Editando':'✓ Completado') : (active?'✏️ Cargando...':'Pendiente')}<\/div>
+      ${savedAt ? `<div style="font-size:10px;color:inherit;opacity:0.7;margin-top:4px">${savedAt}<\/div>` : ''}
+    <\/button>`;
+  }).join('');
+}
+
+function abrirEdadSeg(edadKey) {
+  segEdadActiva = edadKey;
+  renderTimelineSeg();
+  const edad = SEG_EDADES.find(e => e.key === edadKey);
+  const p = DB.patients[segPacienteActivo];
+  const datos = (p && p[edadKey]) || {};
+  renderFormSeg(edad, datos);
+}
+
+function segFieldHTML(f) {
+  const [name, label, type, opts, req, hint] = f;
+  const sid = 'seg_' + name;
+  const tag = `<span class="tag ${req}">${req==='obligatoria'?'OBL':req==='recomendada'?'REC':'COND'}<\/span>`;
+  if (type === 'select')
+    return `<div class="field" data-req="${req}"><label><span>${label}<\/span>${tag}<\/label><select id="${sid}"><option value="">Seleccionar…<\/option>${opts.map(o=>`<option value="${o}">${o}<\/option>`).join('')}<\/select>${hint?`<div class="hint">${hint}<\/div>`:''}<\/div>`;
+  if (type === 'checkbox')
+    return `<div class="field" data-req="${req}"><label><span>${label}<\/span>${tag}<\/label><div class="checks" id="${sid}">${opts.map(o=>`<label><input type="checkbox" value="${o}"> <span>${o}<\/span><\/label>`).join('')}<\/div>${hint?`<div class="hint">${hint}<\/div>`:''}<\/div>`;
+  if (type === 'textarea')
+    return `<div class="field" data-req="${req}" style="grid-column:1/-1"><label><span>${label}<\/span>${tag}<\/label><textarea id="${sid}" rows="3"><\/textarea>${hint?`<div class="hint">${hint}<\/div>`:''}<\/div>`;
+  return `<div class="field" data-req="${req}"><label><span>${label}<\/span>${tag}<\/label><input id="${sid}" type="${type}">${hint?`<div class="hint">${hint}<\/div>`:''}<\/div>`;
+}
+
+function renderFormSeg(edad, datos) {
+  let html = `<div class="seg-form-card">
+    <div class="seg-form-header">
+      <div>
+        <h3>${edad.titulo}<\/h3>
+        <div class="seg-saved-at">Paciente: <strong>${segPacienteActivo}<\/strong>${datos._saved_at ? ' · Última edición: '+new Date(datos._saved_at).toLocaleString('es-AR') : ' · Sin datos guardados'}<\/div>
+      <\/div>
+      <button class="btn-pdf btn-icon" style="font-size:13px" onclick="exportSegPDF('${edad.key}')">
+        <svg width="14" height="14" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M6 2a2 2 0 00-2 2v12a2 2 0 002 2h8a2 2 0 002-2V7.414A2 2 0 0015.414 6L12 2.586A2 2 0 0010.586 2H6zm5 6a1 1 0 10-2 0v3.586l-1.293-1.293a1 1 0 10-1.414 1.414l3 3a1 1 0 001.414 0l3-3a1 1 0 00-1.414-1.414L11 11.586V8z" clip-rule="evenodd"/><\/svg>
+        PDF
+      <\/button>
+    <\/div>
+    <div class="seg-form-body">`;
+
+  SEG_CAMPOS.forEach(sec => {
+    html += `<h3>${sec.sec}<\/h3><div class="grid">`;
+    sec.fields.forEach(f => { html += segFieldHTML(f); });
+    html += `<\/div>`;
+  });
+
+  html += `<div id="seg_errbox" class="errbox" style="margin-top:12px"><\/div>
+    <div class="actions">
+      <button class="btn-primary" onclick="guardarSeg('${edad.key}')">💾 Guardar evaluación<\/button>
+      <button class="btn-secondary" onclick="limpiarFormSeg()">🗑 Limpiar<\/button>
+    <\/div><\/div><\/div>`;
+
+  $('seg_form_activo').innerHTML = html;
+
+  // Cargar datos guardados
+  Object.entries(datos).forEach(([k, v]) => {
+    if (k.startsWith('_')) return;
+    const el = $('seg_' + k);
+    if (!el) return;
+    if (el.tagName === 'SELECT' || el.tagName === 'INPUT' || el.tagName === 'TEXTAREA') el.value = v;
+  });
+
+  // Condicionales del formulario de seguimiento
+  const seg_cond_watch = ['evaluacion_neurodesarrollo'];
+  seg_cond_watch.forEach(ctrl => {
+    const el = $('seg_' + ctrl);
+    if (el) el.addEventListener('change', aplicarCondicionalesSeg);
+  });
+  aplicarCondicionalesSeg();
+  $('seg_form_activo').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function aplicarCondicionalesSeg() {
+  const nd = $('seg_evaluacion_neurodesarrollo')?.value;
+  ['resultado_neurodesarrollo','instrumento_neurodesarrollo','puntaje_cognitivo','puntaje_motor','puntaje_lenguaje'].forEach(f => {
+    const el = $('seg_' + f);
+    if (el) el.closest('.field').classList.toggle('hiddenCond', nd !== 'Sí');
+  });
+}
+
+function guardarSeg(edadKey) {
+  const data = { _saved_at: new Date().toISOString() };
+  let errs = [];
+  SEG_CAMPOS.forEach(sec => {
+    sec.fields.forEach(([name, label, type, , req]) => {
+      const el = $('seg_' + name);
+      if (!el) return;
+      const v = type === 'textarea' || type === 'text' || type === 'date' || type === 'number'
+        ? el.value.trim() : el.value;
+      data[name] = v;
+      if (req === 'obligatoria' && !v) errs.push(`Campo obligatorio: "${label}"`);
+    });
+  });
+  const errBox = $('seg_errbox');
+  if (errs.length) {
+    errBox.innerHTML = '<ul>' + errs.map(e=>`<li>${e}<\/li>`).join('') + '<\/ul>';
+    errBox.classList.add('show');
+    errBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    return;
+  }
+  errBox.classList.remove('show');
+  if (!DB.patients[segPacienteActivo]) { showToast('Paciente no encontrado', 'error'); return; }
+  DB.patients[segPacienteActivo][edadKey] = data;
+  DB.patients[segPacienteActivo].updated_at = new Date().toISOString();
+  persist();
+  renderTimelineSeg();
+  // Actualizar header del form con nueva fecha
+  const headerSub = $('seg_form_activo').querySelector('.seg-saved-at');
+  if (headerSub) headerSub.innerHTML = `Paciente: <strong>${segPacienteActivo}<\/strong> · Última edición: ${new Date().toLocaleString('es-AR')}`;
+  showToast(`✓ Evaluación ${SEG_EDADES.find(e=>e.key===edadKey)?.titulo} guardada`);
+}
+
+function limpiarFormSeg() {
+  SEG_CAMPOS.forEach(sec => sec.fields.forEach(([name, , type]) => {
+    const el = $('seg_' + name);
+    if (el) el.value = '';
+  }));
+  aplicarCondicionalesSeg();
+}
+
+function limpiarBusquedaSeg() {
+  segPacienteActivo = null;
+  segEdadActiva = null;
+  $('seg_contenido').style.display = 'none';
+  $('seg_id_input').value = '';
+  $('seg_form_activo').innerHTML = '';
+}
+
+async function exportSegPDF(edadKey) {
+  const { jsPDF } = window.jspdf;
+  const edad = SEG_EDADES.find(e => e.key === edadKey);
+  const p = DB.patients[segPacienteActivo];
+  const datos = (p && p[edadKey]) || {};
+  const doc = new jsPDF({ orientation:'p', unit:'mm', format:'a4' });
+  const W = 210, margin = 14, lineH = 7;
+  let y = 0;
+  function checkPage() { if(y > 272) { doc.addPage(); y = 14; } }
+
+  doc.setFillColor(10,37,64); doc.rect(0,0,W,28,'F');
+  doc.setTextColor(255,255,255);
+  doc.setFontSize(14); doc.setFont('helvetica','bold');
+  doc.text('RENHIA — Seguimiento Longitudinal', margin, 10);
+  doc.setFontSize(10); doc.setFont('helvetica','normal');
+  doc.text('Grupo de Encefalopatía Neonatal · CEFEN · SAP', margin, 17);
+  doc.setFontSize(11); doc.setFont('helvetica','bold');
+  doc.text(edad.titulo, margin, 24);
+  doc.text('ID: ' + segPacienteActivo, W-margin, 10, {align:'right'});
+  doc.text('Fecha: ' + new Date().toLocaleDateString('es-AR'), W-margin, 17, {align:'right'});
+
+  y = 36;
+  doc.setTextColor(13,31,53);
+
+  // Resumen del paciente
+  doc.setFillColor(230,240,252); doc.rect(margin, y-4, W-margin*2, 10, 'F');
+  doc.setFontSize(10); doc.setFont('helvetica','bold'); doc.setTextColor(22,59,110);
+  doc.text('DATOS DEL PACIENTE', margin+3, y+2);
+  doc.setTextColor(13,31,53); y += 10;
+  doc.setFont('helvetica','normal'); doc.setFontSize(9);
+  const resumen = [
+    ['Centro', p?.f1?.centro||'—'], ['EHI', p?.f3?.severidad_ehi_final||'—'],
+    ['Hipotermia', p?.f4?.ht_realizada||'—'], ['Alta', p?.f7?.sobrevida_alta||'—']
+  ];
+  resumen.forEach(([k,v]) => {
+    doc.setTextColor(90,100,115); doc.text(k+':', margin+2, y);
+    doc.setTextColor(13,31,53); doc.setFont('helvetica','bold');
+    doc.text(v, margin+40, y);
+    doc.setFont('helvetica','normal'); y += lineH;
+  });
+  y += 4;
+
+  SEG_CAMPOS.forEach(sec => {
+    checkPage();
+    doc.setFillColor(230,240,252); doc.rect(margin, y-4, W-margin*2, 9, 'F');
+    doc.setFontSize(10); doc.setFont('helvetica','bold'); doc.setTextColor(22,59,110);
+    doc.text(sec.sec.toUpperCase(), margin+3, y+2);
+    doc.setTextColor(13,31,53); y += 10;
+    sec.fields.forEach(([name, label]) => {
+      const v = datos[name] || '—';
+      if (v === '—' && datos._saved_at === undefined) return;
+      checkPage();
+      doc.setFontSize(9); doc.setFont('helvetica','normal'); doc.setTextColor(90,100,115);
+      doc.text(label+':', margin+2, y);
+      doc.setFont('helvetica','bold'); doc.setTextColor(13,31,53);
+      const wrapped = doc.splitTextToSize(String(v), W-margin*2-80);
+      doc.text(wrapped, W-margin-2, y, {align:'right'});
+      y += lineH * wrapped.length;
+    });
+    y += 4;
+  });
+
+  y = 285;
+  doc.setDrawColor(200,215,235); doc.line(margin, y-3, W-margin, y-3);
+  doc.setFontSize(8); doc.setFont('helvetica','normal'); doc.setTextColor(90,100,115);
+  doc.text('RENHIA · Grupo de Encefalopatía Neonatal · CEFEN · SAP', margin, y);
+  doc.text('Pág. 1', W-margin, y, {align:'right'});
+
+  doc.save(`RENHIA_seguimiento_${edadKey}_${segPacienteActivo}.pdf`);
+  showToast('PDF generado');
+}
+
+// ─── DASHBOARD ───────────────────────────────────────────────────
+let chartInstances = {};
+
+function renderDashboard() {
+  const ps = Object.values(DB.patients || {});
+  const total = ps.length;
+  const cand = ps.filter(p=>p.f4?.candidato_ht==='Sí').length;
+  const ht = ps.filter(p=>p.f4?.ht_realizada==='Sí').length;
+  const timely = ps.filter(p=>p.f4?.tiempo_a_ht && +p.f4.tiempo_a_ht<=360).length;
+  const dead = ps.filter(p=>p.f7?.sobrevida_alta==='Fallecido').length;
+  const fu = ps.filter(p => SEG_EDADES.some(e => p[e.key]?._saved_at)).length;
+
+  const htRate = cand > 0 ? Math.round(ht/cand*100) : 0;
+  const timelyRate = ht > 0 ? Math.round(timely/ht*100) : 0;
+  const mortalidad = total > 0 ? Math.round(dead/total*100) : 0;
+
+  updateHeaderCentro();
+  const e1ok   = ps.filter(p => etapa1Completa(p)).length;
+  const e2any  = ps.filter(p => etapa2Estado(p) !== 'pendiente').length;
+  const inborn  = ps.filter(p => p.f1?.condicion_nacimiento === 'Inborn').length;
+  const outborn = ps.filter(p => p.f1?.condicion_nacimiento === 'Outborn').length;
+  const pctOut  = total > 0 ? Math.round(outborn / total * 100) : 0;
+  // Banner de etapa
+  const banner = $('etapa_banner');
+  if (banner) {
+    if (!total) { banner.style.display = 'none'; }
+    else if (e1ok === total) {
+      banner.style.display = 'block';
+      banner.innerHTML = `<div class="stage-bar completa" style="margin-bottom:14px">
+        <div>
+          <div style="font-size:13px;font-weight:700;color:#166534">✅ Etapa 1 completa en todos los pacientes<\/div>
+          <div style="font-size:12px;color:#166534;opacity:0.8;margin-top:2px">Los ${total} pacientes tienen los formularios F1–F7 completados<\/div>
+        <\/div>
+        <span class="etapa-badge completa">${total} / ${total}<\/span>
+      <\/div>`;
+    } else {
+      banner.style.display = 'block';
+      banner.innerHTML = `<div class="stage-bar parcial" style="margin-bottom:14px">
+        <div>
+          <div style="font-size:13px;font-weight:700;color:#92400e">⚠️ ${total - e1ok} paciente${total-e1ok!==1?'s':''} con Etapa 1 incompleta<\/div>
+          <div style="font-size:12px;color:#92400e;opacity:0.8;margin-top:2px">Completar F1–F7 para todos los pacientes<\/div>
+        <\/div>
+        <button onclick="showSection('pacientes')" style="background:#92400e;color:#fff;border-radius:8px;padding:7px 14px;font-size:12px;font-weight:700;cursor:pointer;border:none;white-space:nowrap">Ver pacientes<\/button>
+      <\/div>`;
+    }
+  }
+  $('kpis').innerHTML = `
+    <div class="kpi"><div class="kpi-label">Total pacientes<\/div><div class="kpi-value">${total}<\/div><div class="kpi-sub">en este navegador<\/div><\/div>
+    <div class="kpi ${e1ok===total&&total>0?'kpi-ok':'kpi-blue'}"><div class="kpi-label">Etapa 1 completa<\/div><div class="kpi-value">${e1ok}<\/div><div class="kpi-sub">${total>0?Math.round(e1ok/total*100)+'% del total':'sin pacientes'}<\/div><\/div>
+    <div class="kpi kpi-blue"><div class="kpi-label">Inborn<\/div><div class="kpi-value">${inborn}<\/div><div class="kpi-sub">${total>0?Math.round(inborn/total*100):0}% del total<\/div><\/div>
+    <div class="kpi ${pctOut>30?'kpi-warn':''}"><div class="kpi-label">Outborn<\/div><div class="kpi-value">${outborn}<\/div><div class="kpi-sub">${pctOut}% del total<\/div><\/div>
+    <div class="kpi ${htRate < 80 ? 'kpi-warn' : 'kpi-ok'}"><div class="kpi-label">HT realizada<\/div><div class="kpi-value">${htRate}%<\/div><div class="kpi-sub">${ht} de ${cand} candidatos<\/div><\/div>
+    <div class="kpi ${timelyRate < 80 ? 'kpi-warn' : 'kpi-ok'}"><div class="kpi-label">HT ≤6 h<\/div><div class="kpi-value">${timelyRate}%<\/div><div class="kpi-sub">${timely} de ${ht}<\/div><\/div>
+    <div class="kpi ${mortalidad > 20 ? 'kpi-warn' : ''}"><div class="kpi-label">Mortalidad alta<\/div><div class="kpi-value">${mortalidad}%<\/div><div class="kpi-sub">${dead} fallecidos<\/div><\/div>
+    <div class="kpi kpi-blue"><div class="kpi-label">Etapa 2 iniciada<\/div><div class="kpi-value">${e2any}<\/div><div class="kpi-sub">seguimientos registrados<\/div><\/div>
+  `;
+
+  renderCharts(ps);
+  renderQuality(ps);
+}
+
+function renderCharts(ps) {
+  const grid = $('chartsGrid');
+  if (!ps.length) { grid.innerHTML = '<div class="card"><p class="muted" style="text-align:center;padding:20px">Sin datos para graficar<\/p><\/div>'; return; }
+
+  // Inborn / Outborn counts para el mini-panel
+  const inborn  = ps.filter(p => p.f1?.condicion_nacimiento === 'Inborn').length;
+  const outborn = ps.filter(p => p.f1?.condicion_nacimiento === 'Outborn').length;
+  const sinDato = ps.length - inborn - outborn;
+  const pctOut  = ps.length > 0 ? Math.round(outborn / ps.length * 100) : 0;
+
+  grid.innerHTML = `
+    <div class="chart-card" style="grid-column:1/-1">
+      <h4>Condición de nacimiento — Inborn / Outborn<\/h4>
+      <div style="display:flex;align-items:center;gap:24px;flex-wrap:wrap">
+        <div style="display:flex;gap:16px;flex-wrap:wrap;flex:1">
+          <div style="background:#e8f0fd;border-radius:12px;padding:14px 22px;text-align:center;min-width:100px">
+            <div style="font-size:11px;font-weight:700;color:#1e40af;text-transform:uppercase;letter-spacing:0.5px">Inborn<\/div>
+            <div style="font-size:36px;font-weight:800;color:#1d6fdc;line-height:1.1;margin:4px 0">${inborn}<\/div>
+            <div style="font-size:12px;color:#1e40af">${ps.length>0?Math.round(inborn/ps.length*100):0}% del total<\/div>
+          <\/div>
+          <div style="background:#fef3c7;border-radius:12px;padding:14px 22px;text-align:center;min-width:100px">
+            <div style="font-size:11px;font-weight:700;color:#92400e;text-transform:uppercase;letter-spacing:0.5px">Outborn<\/div>
+            <div style="font-size:36px;font-weight:800;color:#d97706;line-height:1.1;margin:4px 0">${outborn}<\/div>
+            <div style="font-size:12px;color:#92400e">${pctOut}% del total<\/div>
+          <\/div>
+          ${sinDato>0?`<div style="background:var(--surface2);border-radius:12px;padding:14px 22px;text-align:center;min-width:100px">
+            <div style="font-size:11px;font-weight:700;color:var(--txt2);text-transform:uppercase;letter-spacing:0.5px">Sin dato<\/div>
+            <div style="font-size:36px;font-weight:800;color:var(--txt2);line-height:1.1;margin:4px 0">${sinDato}<\/div>
+            <div style="font-size:12px;color:var(--txt2)">no registrado<\/div>
+          <\/div>`:''}
+        <\/div>
+        <div style="flex:1;min-width:180px;max-width:260px"><div class="chart-wrap" style="height:160px"><canvas id="chartInOut"><\/canvas><\/div><\/div>
+      <\/div>
+    <\/div>
+    <div class="chart-card"><h4>Severidad EHI<\/h4><div class="chart-wrap"><canvas id="chartEHI"><\/canvas><\/div><\/div>
+    <div class="chart-card"><h4>Tiempo a HT (min)<\/h4><div class="chart-wrap"><canvas id="chartHT"><\/canvas><\/div><\/div>
+    <div class="chart-card"><h4>Neurodesarrollo al seguimiento<\/h4><div class="chart-wrap"><canvas id="chartND"><\/canvas><\/div><\/div>
+    <div class="chart-card"><h4>Outcome al alta<\/h4><div class="chart-wrap"><canvas id="chartAlta"><\/canvas><\/div><\/div>
+  `;
+
+  const palette = ['#1d6fdc','#00c6ff','#0c8040','#f59e0b','#e11d48','#7c3aed'];
+
+  // Inborn / Outborn doughnut
+  const ioLabels = ['Inborn','Outborn'];
+  const ioData   = [inborn, outborn];
+  const ioColors = ['#1d6fdc','#f59e0b'];
+  if (sinDato > 0) { ioLabels.push('Sin dato'); ioData.push(sinDato); ioColors.push('#cbd5e1'); }
+  mkChart('chartInOut','doughnut', ioLabels, ioData, ioColors);
+
+  // EHI severity
+  const sev = {Leve:0, Moderado:0, Grave:0};
+  ps.forEach(p => { if(p.f3?.severidad_ehi_final) sev[p.f3.severidad_ehi_final]++; });
+  mkChart('chartEHI','doughnut', Object.keys(sev), Object.values(sev), palette);
+
+  // HT time histogram
+  const times = ps.map(p=>+p.f4?.tiempo_a_ht).filter(t=>!isNaN(t)&&t>0);
+  const bins = ['<60','60-120','121-180','181-240','241-300','301-360','>360'];
+  const counts = [0,0,0,0,0,0,0];
+  times.forEach(t=>{ if(t<60)counts[0]++; else if(t<=120)counts[1]++; else if(t<=180)counts[2]++; else if(t<=240)counts[3]++; else if(t<=300)counts[4]++; else if(t<=360)counts[5]++; else counts[6]++; });
+  mkChart('chartHT','bar', bins, counts, bins.map((_,i)=>i===6?'#e11d48':'#1d6fdc'));
+
+  // Neurodesarrollo
+  const nd = {Normal:0,'Leve alteración':0,Moderada:0,Severa:0};
+  ps.forEach(p=>{ SEG_EDADES.forEach(e=>{ const v=p[e.key]?.resultado_neurodesarrollo; if(v && nd[v]!==undefined) nd[v]++; }); });
+  mkChart('chartND','doughnut', Object.keys(nd), Object.values(nd), ['#0c8040','#f59e0b','#f97316','#e11d48']);
+
+  // Alta
+  const al = {Vivo:0,Fallecido:0};
+  ps.forEach(p=>{ if(p.f7?.sobrevida_alta) al[p.f7.sobrevida_alta]++; });
+  mkChart('chartAlta','doughnut', Object.keys(al), Object.values(al), ['#0c8040','#e11d48']);
+}
+
+function mkChart(id, type, labels, data, colors) {
+  if (chartInstances[id]) { chartInstances[id].destroy(); }
+  const ctx = document.getElementById(id)?.getContext('2d');
+  if (!ctx) return;
+  chartInstances[id] = new Chart(ctx, {
+    type, data: { labels, datasets: [{ data, backgroundColor: colors, borderWidth: type==='doughnut'?2:0, borderRadius: type==='bar'?6:0 }] },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { position: type==='doughnut'?'right':'bottom', labels: { font:{size:11,family:'DM Sans'}, boxWidth:12, padding:10 } } },
+      scales: type==='bar' ? { y: { beginAtZero:true, ticks:{stepSize:1,font:{family:'DM Sans',size:11}}, grid:{color:'#f0f5fc'} }, x:{ticks:{font:{family:'DM Sans',size:11}}, grid:{display:false}} } : {}
+    }
+  });
+}
+
+function renderQuality(ps) {
+  const late = ps.filter(p=>p.f4?.tiempo_a_ht && +p.f4.tiempo_a_ht>360).map(p=>p.id_paciente);
+  const incE1 = ps.filter(p=>!etapa1Completa(p)).map(p=>p.id_paciente);
+  const e1comp = ps.filter(p=>etapa1Completa(p)).map(p=>p.id_paciente);
+  const noFU = ps.filter(p=>p.f7?.sobrevida_alta==='Vivo' && !SEG_EDADES.some(e=>p[e.key]?._saved_at)).map(p=>p.id_paciente);
+  let html = '';
+  if (!ps.length) { $('quality').innerHTML = '<div class="alert-item ok"><span class="alert-icon">✓<\/span><div class="alert-text"><strong>Sin pacientes cargados aún.<\/strong><\/div><\/div>'; return; }
+  if (e1comp.length === ps.length) html += `<div class="alert-item ok"><span class="alert-icon">✅<\/span><div class="alert-text"><strong>Etapa 1 completa en todos los pacientes (${e1comp.length}).<\/strong><\/div><\/div>`;
+  else if (incE1.length) html += `<div class="alert-item"><span class="alert-icon">📋<\/span><div class="alert-text"><strong>Etapa 1 incompleta (F1–F7 pendientes):<\/strong> ${incE1.map(x=>`<span class="pill miss">${x}<\/span>`).join(' ')}<\/div><\/div>`;
+  if (late.length) html += `<div class="alert-item"><span class="alert-icon">⏱️<\/span><div class="alert-text"><strong>HT iniciada fuera de ventana (>360 min):<\/strong> ${late.map(x=>`<span class="pill miss">${x}<\/span>`).join(' ')}<\/div><\/div>`;
+  else if (ps.some(p=>p.f4)) html += `<div class="alert-item ok"><span class="alert-icon">✓<\/span><div class="alert-text"><strong>Sin HT tardía registrada.<\/strong><\/div><\/div>`;
+  if (noFU.length) html += `<div class="alert-item"><span class="alert-icon">👶<\/span><div class="alert-text"><strong>Pacientes vivos sin Etapa 2 registrada:<\/strong> ${noFU.map(x=>`<span class="pill miss">${x}<\/span>`).join(' ')}<\/div><\/div>`;
+  $('quality').innerHTML = html || '<div class="alert-item ok"><span class="alert-icon">✓<\/span><div class="alert-text"><strong>Sin alertas de calidad.<\/strong><\/div><\/div>';
+}
+
+// ─── PATIENTS ────────────────────────────────────────────────────
+function renderPatients() {
+  const query = ($('ptSearch')?.value || '').toLowerCase();
+  let ps = Object.values(DB.patients || {});
+  if (query) ps = ps.filter(p => JSON.stringify(p).toLowerCase().includes(query));
+  $('ptCount').textContent = Object.keys(DB.patients).length;
+  if (!ps.length) { $('patientsTable').innerHTML = `<p class="muted" style="text-align:center;padding:20px">${query?'Sin resultados.':'Sin pacientes registrados.'}<\/p>`; return; }
+  $('patientsTable').innerHTML = `<div class="ptable-wrap"><table>
+    <thead><tr><th>ID RENHIA<\/th><th>Centro<\/th><th>EG<\/th><th>Alta<\/th><th>Etapa 1<\/th><th>Formularios E1<\/th><th>Etapa 2<\/th><th>Acciones<\/th><\/tr><\/thead>
+    <tbody>${ps.map(p=>{
+      const e1ok = etapa1Completa(p);
+      const e2st = etapa2Estado(p);
+      const e2icons = {completa:'<span style="color:#166534;font-weight:700">✓ Completa<\/span>', parcial:'<span style="color:#92400e">⏳ En curso<\/span>', pendiente:'<span style="color:#6b7280">Pendiente<\/span>'};
+      return `<tr>
+        <td><span class="id-code">${p.id_paciente}<\/span><\/td>
+        <td style="font-size:12px">${p.f1?.centro||DB.admin?.nombre||'—'}<\/td>
+        <td>${p.f1?.edad_gestacional ? p.f1.edad_gestacional+'s' : '—'}<\/td>
+        <td>${p.f7?.sobrevida_alta||'—'}<\/td>
+        <td><span class="etapa-badge ${e1ok?'completa':'parcial'}" style="white-space:nowrap">${e1ok?'✓ Completa':'Incompleta'}<\/span><\/td>
+        <td>${formPills(p)}<\/td>
+        <td>${e2icons[e2st]}<\/td>
+        <td style="white-space:nowrap">
+          <div style="display:flex;gap:4px;flex-wrap:wrap">
+            ${!e1ok ? `<button class="btn-primary" style="padding:5px 9px;font-size:11px" onclick="continuarCarga('${p.id_paciente}')">📝 Seguir E1<\/button>` : ''}
+            <button class="btn-secondary" style="padding:5px 9px;font-size:11px" onclick="verFichaPaciente('${p.id_paciente}')">👁 Ver ficha<\/button>
+            <button class="btn-secondary" style="padding:5px 9px;font-size:11px;background:#e8f5e9;color:#1b5e20" onclick="irASeguimiento('${p.id_paciente}')">📈 E2<\/button>
+            <button class="btn-danger" style="padding:5px 9px;font-size:11px" onclick="deletePatient('${p.id_paciente}')">🗑<\/button>
+          <\/div>
+        <\/td>
+      <\/tr>`;
+    }).join('')}<\/tbody><\/table><\/div>`;
+}
+
+function formPills(p) {
+  const etapa1Forms = FORMS.filter(f=>f.group!=='seguimiento');
+  const pills = etapa1Forms.map(f=>`<span class="pill ${p[f.id]?'done':'miss'}" title="${f.title}">${f.id.toUpperCase()}<\/span>`);
+  SEG_EDADES.forEach(e=>{ pills.push(`<span class="pill ${p[e.key]?._saved_at?'done':'miss'}">S/${e.label}m<\/span>`); });
+  return pills.join('');
+}
+
+function etapa1Completa(p) {
+  return FORMS.filter(f=>f.group!=='seguimiento').every(f => !!p[f.id]);
+}
+
+function etapa2Estado(p) {
+  const any = SEG_EDADES.some(e => p[e.key]?._saved_at);
+  const all = SEG_EDADES.every(e => p[e.key]?._saved_at);
+  return all ? 'completa' : any ? 'parcial' : 'pendiente';
+}
+
+function etapaBadges(p) {
+  const e1 = etapa1Completa(p);
+  const e2 = etapa2Estado(p);
+  const e1label = e1 ? '✓ Etapa 1 completa' : 'Etapa 1 incompleta';
+  const e2labels = { completa: '✓ Etapa 2 completa', parcial: '⏳ Etapa 2 en curso', pendiente: '○ Etapa 2 pendiente' };
+  return `<span class="etapa-badge ${e1?'completa':'parcial'}">${e1label}<\/span>
+          <span class="etapa-badge ${e2}">${e2labels[e2]}<\/span>`;
+}
+
+function deletePatient(id) {
+  if (confirm('¿Eliminar paciente ' + id + '?')) { delete DB.patients[id]; persist(); showToast('Paciente eliminado'); }
+}
+
+function continuarCarga(id) {
+  const p = DB.patients[id];
+  if (!p) return;
+  // Find first incomplete form (f1-f7)
+  const clinicForms = ['f1','f2','f3','f4','f5','f6','f7'];
+  const missing = clinicForms.find(f => !p[f]);
+  if (missing) {
+    const form = FORMS.find(x => x.id === missing);
+    const group = form?.group;
+    // Go to the appropriate section
+    if (group === 'clinicos') showSection('clinicos');
+    else if (group === 'hipotermia') showSection('hipotermia');
+    else if (group === 'alta') showSection('alta');
+    // Load the ID into the form
+    setTimeout(() => {
+      const idf = allFields(form).find(f => f[0] === 'id_paciente');
+      setVal(idf, id);
+      // Load any existing partial data for this form
+      if (p[missing]) allFields(form).forEach(f => setVal(f, p[missing][f[0]]));
+      // Scroll to form
+      $('block_' + missing)?.scrollIntoView({behavior:'smooth'});
+      showToast(`Formulario ${missing.toUpperCase()} — continuar carga para: ${id}`);
+    }, 200);
+  } else {
+    showToast('Todos los formularios clínicos están completos', 'success');
+  }
+}
+
+function verFichaPaciente(id) {
+  const p = DB.patients[id];
+  if (!p) return;
+  // Build a modal with full patient data
+  const modal = document.createElement('div');
+  modal.id = 'fichaModal';
+  modal.style.cssText = 'position:fixed;inset:0;z-index:2000;display:flex;align-items:flex-start;justify-content:center;padding:20px;background:rgba(10,37,64,0.6);overflow-y:auto';
+  
+  const formLabels = {};
+  FORMS.forEach(form => { allFields(form).forEach(f => { formLabels[f[0]] = f[1]; }); });
+  
+  const e1comp = etapa1Completa(p);
+  const e2st = etapa2Estado(p);
+  const e2txt = {completa:'✓ Etapa 2 completa', parcial:'⏳ Etapa 2 en curso', pendiente:'Etapa 2 pendiente'};
+  let fichaHTML = `<div style="background:white;border-radius:16px;max-width:700px;width:100%;box-shadow:0 8px 40px rgba(0,0,0,0.3);overflow:hidden">
+    <div style="background:linear-gradient(135deg,#0a2540,#163b6e);color:#fff;padding:20px 24px">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px">
+        <div>
+          <div style="font-size:11px;opacity:0.7;letter-spacing:1px;text-transform:uppercase">Ficha del paciente<\/div>
+          <div style="font-size:22px;font-weight:800;font-family:var(--mono);letter-spacing:2px;margin-top:4px">${id}<\/div>
+          <div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap">
+            <span style="background:${e1comp?'#dcfce7':'#fef3c7'};color:${e1comp?'#166534':'#92400e'};padding:3px 10px;border-radius:999px;font-size:11px;font-weight:700">${e1comp?'✓ Etapa 1 completa':'⚠ Etapa 1 incompleta'}<\/span>
+            <span style="background:${e2st==='completa'?'#dcfce7':e2st==='parcial'?'#fef3c7':'rgba(255,255,255,0.15)'};color:${e2st==='completa'?'#166534':e2st==='parcial'?'#92400e':'rgba(255,255,255,0.8)'};padding:3px 10px;border-radius:999px;font-size:11px;font-weight:700">${e2txt[e2st]}<\/span>
+          <\/div>
+        <\/div>
+        <button onclick="document.getElementById('fichaModal').remove()" style="background:rgba(255,255,255,0.15);border:1px solid rgba(255,255,255,0.3);color:#fff;border-radius:10px;padding:8px 14px;font-size:14px;font-weight:700;cursor:pointer;flex-shrink:0">✕ Cerrar<\/button>
+      <\/div>
+    <\/div>
+    <div style="padding:20px">`;
+
+  const clinicForms2 = FORMS.filter(f => f.group !== 'seguimiento');
+  clinicForms2.forEach(form => {
+    const data = p[form.id];
+    const done = !!data;
+    fichaHTML += `<div style="margin-bottom:16px;border:1px solid ${done?'#a7f3d0':'#fca5a5'};border-radius:12px;overflow:hidden">
+      <div style="background:${done?'#ecfdf5':'#fef2f2'};padding:10px 14px;display:flex;align-items:center;justify-content:space-between">
+        <strong style="color:${done?'#065f46':'#991b1b'};font-size:13px">${form.title}<\/strong>
+        <span style="font-size:11px;font-weight:700;color:${done?'#065f46':'#991b1b'}">${done?'✓ Completo':'✗ Pendiente'}<\/span>
+      <\/div>`;
+    if (done) {
+      fichaHTML += `<div style="padding:12px 14px;display:grid;grid-template-columns:1fr 1fr;gap:6px 16px;font-size:12px">`;
+      Object.entries(data).filter(([k]) => k !== 'id_paciente' && !k.startsWith('_')).forEach(([k, v]) => {
+        if (!v) return;
+        const lbl = formLabels[k] || k;
+        fichaHTML += `<div><span style="color:#6b7280">${lbl}:<\/span> <strong style="color:#0d1f35">${v}<\/strong><\/div>`;
+      });
+      fichaHTML += `<\/div>`;
+      if (data._saved_at) {
+        fichaHTML += `<div style="padding:4px 14px 10px;font-size:10px;color:#9ca3af">Última edición: ${new Date(data._saved_at||p.updated_at).toLocaleString('es-AR')}<\/div>`;
+      }
+    }
+    fichaHTML += `<\/div>`;
+  });
+
+  fichaHTML += `<div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap">
+    <button onclick="editarFicha('${id}')" style="flex:1;background:var(--blue);color:#fff;border-radius:10px;padding:11px;font-size:14px;font-weight:700;cursor:pointer;border:none">✏️ Editar datos<\/button>
+    <button onclick="document.getElementById('fichaModal').remove()" style="flex:1;background:#f3f4f6;color:#374151;border-radius:10px;padding:11px;font-size:14px;font-weight:700;cursor:pointer;border:1px solid #e5e7eb">Cerrar<\/button>
+  <\/div><\/div><\/div>`;
+  
+  modal.innerHTML = fichaHTML;
+  modal.addEventListener('click', e => { if(e.target===modal) modal.remove(); });
+  document.body.appendChild(modal);
+}
+
+function editarFicha(id) {
+  document.getElementById('fichaModal')?.remove();
+  // Abrir wizard en el primer formulario incompleto
+  const p = DB.patients[id] || {};
+  const firstMissing = WIZARD_FORMS.findIndex(fid => !p[fid]);
+  abrirWizard(id, firstMissing === -1 ? 0 : firstMissing);
+}
+
+function irASeguimiento(id) {
+  showSection('seguimiento');
+  setTimeout(() => {
+    const input = $('seg_id_input');
+    if (input) { input.value = id; buscarPacienteSeg(); }
+  }, 150);
+}
+
+// ─── ADMIN ───────────────────────────────────────────────────────
+function saveAdmin() {
+  DB.admin = { provincia:$('admin_provincia').value, ctr:String($('admin_ctr').value||'1').padStart(3,'0'), nombre:$('admin_nombre').value, ano:$('admin_ano').value, seq:+($('admin_seq').value||1) };
+  suggestCode(); persist(); showToast('Configuración del centro guardada');
+  updateHeaderCentro();
+  bloquearAdmin();
+}
+
+function bloquearAdmin() {
+  const lock = $('admin_lock_msg');
+  if(lock) { lock.style.display='block'; }
+  ['admin_provincia','admin_ctr','admin_nombre','admin_ano','admin_seq'].forEach(id => {
+    const el = $(id); if(el) el.disabled = true;
+  });
+}
+
+function habilitarModAdmin() {
+  ['admin_provincia','admin_ctr','admin_nombre','admin_ano','admin_seq'].forEach(id => {
+    const el = $(id); if(el) el.disabled = false;
+  });
+  const lock = $('admin_lock_msg');
+  if(lock) lock.style.display='none';
+  showToast('Podés modificar la configuración del centro', 'success');
+}
+
+function updateHeaderCentro() {
+  const nombre = DB.admin?.nombre || '';
+  const el = $('header_centro_name');
+  if(el) el.textContent = nombre ? '· ' + nombre : '';
+  const dash = $('dash_centro_label');
+  if(dash) dash.textContent = nombre ? `Centro: ${nombre} · Grupo de Encefalopatía Neonatal — CEFEN — SAP` : 'Grupo de Encefalopatía Neonatal — CEFEN — SAP';
+}
+
+function nextSeq() {
+  const seq = +(DB.admin?.seq || 1);
+  DB.admin.seq = seq + 1;
+  $('admin_seq').value = seq + 1;
+  suggestCode();
+  persist();
+}
+function suggestCode() {
+  const pp = ($('admin_provincia').value||'06').trim();
+  const ctrRaw = String($('admin_ctr').value||'1').replace(/\D/g,'') || '1';
+  const ctr = ctrRaw.padStart(3,'0');
+  const aa = String($('admin_ano').value||new Date().getFullYear()).trim().slice(-2);
+  const seq = String($('admin_seq').value||'1').padStart(5,'0');
+  $('admin_ctr').value = ctr;
+  const codigo = `${pp}-${ctr}-${aa}-${seq}`;
+  $('admin_codigo').textContent = codigo;
+}
+function loadAdmin() {
+  const a = DB.admin || {};
+  $('admin_provincia').value = a.provincia||'06';
+  $('admin_ctr').value = a.ctr||'001';
+  $('admin_nombre').value = a.nombre||'';
+  $('admin_ano').value = a.ano||new Date().getFullYear();
+  $('admin_seq').value = a.seq||1;
+  suggestCode();
+  updateHeaderCentro();
+  if (a.nombre) bloquearAdmin();
+  renderHomePanel();
+}
+['admin_provincia','admin_ctr','admin_ano','admin_seq'].forEach(id => $(id)?.addEventListener('input', suggestCode));
+
+// ─── EXPORT ──────────────────────────────────────────────────────
+function dl(blob, name) { const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=name; a.click(); URL.revokeObjectURL(a.href); }
+function flat(p) { let o={id_paciente:p.id_paciente}; FORMS.forEach(f=>{if(p[f.id])Object.entries(p[f.id]).forEach(([k,v])=>o[f.id+'_'+k]=v)}); return o; }
+function downloadJSON() { dl(new Blob([JSON.stringify(DB,null,2)],{type:'application/json'}),'renhia_export.json'); showToast('JSON descargado'); }
+
+// ─── EXPORTACIÓN STATA/EXCEL ─────────────────────────────────────
+
+// Convierte un string a nombre de variable válido para Stata (≤32 chars, solo a-z0-9_)
+function toStataVar(s) {
+  return s.normalize('NFD').replace(/[\u0300-\u036f]/g,'')
+    .toLowerCase()
+    .replace(/[^a-z0-9_]/g,'_')
+    .replace(/_+/g,'_')
+    .replace(/^_|_$/g,'')
+    .slice(0,32);
+}
+
+// Codificación de variables categóricas para Stata (string → número + etiqueta)
+// Sí/No → 1/0; valores ordenados → 1,2,3...
+function encodeStata(val, type, opts) {
+  if (val === '' || val === null || val === undefined) return '';
+  if (type === 'number') return val === '' ? '' : Number(val) || val;
+  // Binarias Sí/No
+  if (val === 'Sí') return 1;
+  if (val === 'No') return 0;
+  // Para selects con opciones, devolver el valor tal cual (se documenta en diccionario)
+  return val;
+}
+
+// Construye una fila plana Stata-ready para un paciente
+function flatStata(p) {
+  const row = {};
+
+  // ── Identificadores ──
+  row['id_paciente'] = p.id_paciente || '';
+  row['centro']      = p.f1?.centro || '';
+  row['fecha_nacimiento'] = p.f1?.fecha_nacimiento || '';
+  row['fecha_registro']   = p.updated_at ? new Date(p.updated_at).toISOString().slice(0,10) : '';
+  row['etapa1_completa']  = etapa1Completa(p) ? 1 : 0;
+
+  // ── Formularios clínicos F1–F7 ──
+  FORMS.filter(f => f.group !== 'seguimiento').forEach(form => {
+    const fdata = p[form.id] || {};
+    form.sections.forEach(sec => {
+      sec[1].forEach(([name, , type, opts]) => {
+        if (name === 'id_paciente' || name === 'centro') return;
+        if (type === 'checkbox' && opts) {
+          // Checkbox → variable binaria por opción
+          const raw = String(fdata[name] || '');
+          const selected = raw.split('|').map(s => s.trim()).filter(Boolean);
+          opts.forEach(opt => {
+            const varname = toStataVar(name + '_' + opt);
+            row[varname] = selected.includes(opt) ? 1 : 0;
+          });
+        } else {
+          const varname = toStataVar(name);
+          const val = fdata[name] ?? '';
+          row[varname] = encodeStata(val, type, opts);
+        }
+      });
+    });
+  });
+
+  // ── Seguimiento F8 por edad ──
+  SEG_EDADES.forEach(e => {
+    const sdata = p[e.key] || {};
+    const prefix = 'seg_' + toStataVar(e.label) + 'm_';
+    SEG_CAMPOS.forEach(sec => {
+      sec.fields.forEach(([name, , type, opts]) => {
+        if (name === 'id_paciente') return;
+        if (type === 'checkbox' && opts) {
+          const raw = String(sdata[name] || '');
+          const selected = raw.split('|').map(s => s.trim()).filter(Boolean);
+          opts.forEach(opt => {
+            row[prefix + toStataVar(name + '_' + opt)] = selected.includes(opt) ? 1 : 0;
+          });
+        } else {
+          const val = sdata[name] ?? '';
+          row[prefix + toStataVar(name)] = encodeStata(val, type, opts);
+        }
+      });
+    });
+    row[prefix + 'guardado'] = p[e.key]?._saved_at ? 1 : 0;
+  });
+
+  return row;
+}
+
+// ── Diccionario de variables para Stata ──────────────────────────
+function buildDiccionario() {
+  const dict = [];
+  const seen = new Set();
+
+  const addVar = (varname, etiqueta, tipo, valores, formulario, requerida) => {
+    if (seen.has(varname)) return;
+    seen.add(varname);
+    dict.push({ varname, etiqueta, tipo, valores, formulario, requerida });
+  };
+
+  addVar('id_paciente',      'ID RENHIA único',           'string',  '',      'Identificación', 'OBL');
+  addVar('centro',           'Centro tratante',           'string',  '',      'Identificación', 'OBL');
+  addVar('fecha_nacimiento', 'Fecha y hora de nacimiento','datetime','',      'F1 Perinatales', 'OBL');
+  addVar('fecha_registro',   'Fecha de registro en sistema','date',  '',      'Sistema',        '');
+  addVar('etapa1_completa',  'Etapa 1 completa (F1–F7)',  'binario', '0=No 1=Sí', 'Sistema', '');
+
+  FORMS.filter(f => f.group !== 'seguimiento').forEach(form => {
+    const formLabel = form.title.split('—')[0].trim();
+    form.sections.forEach(sec => {
+      sec[1].forEach(([name, label, type, opts, req]) => {
+        if (name === 'id_paciente' || name === 'centro') return;
+        const reqLabel = req === 'obligatoria' ? 'OBL' : req === 'recomendada' ? 'REC' : 'COND';
+        if (type === 'checkbox' && opts) {
+          opts.forEach(opt => {
+            addVar(
+              toStataVar(name + '_' + opt),
+              label + ': ' + opt,
+              'binario',
+              '0=No seleccionado  1=Seleccionado',
+              formLabel, reqLabel
+            );
+          });
+        } else {
+          const valores = opts ? opts.join(' | ') : (type === 'number' ? 'numérico' : type === 'datetime-local' ? 'datetime' : 'string');
+          addVar(toStataVar(name), label, type === 'select' ? 'categórica' : type === 'number' ? 'numérica' : type, valores, formLabel, reqLabel);
+        }
+      });
+    });
+  });
+
+  SEG_EDADES.forEach(e => {
+    const prefix = 'seg_' + toStataVar(e.label) + 'm_';
+    SEG_CAMPOS.forEach(sec => {
+      sec.fields.forEach(([name, label, type, opts, req]) => {
+        if (name === 'id_paciente') return;
+        const reqLabel = req === 'obligatoria' ? 'OBL' : req === 'recomendada' ? 'REC' : 'COND';
+        if (type === 'checkbox' && opts) {
+          opts.forEach(opt => {
+            addVar(prefix + toStataVar(name + '_' + opt), 'Seg ' + e.label + 'm — ' + label + ': ' + opt, 'binario', '0=No 1=Sí', 'F8 Seguimiento ' + e.label + 'm', reqLabel);
+          });
+        } else {
+          const valores = opts ? opts.join(' | ') : (type === 'number' ? 'numérico' : 'string');
+          addVar(prefix + toStataVar(name), 'Seg ' + e.label + 'm — ' + label, type === 'select' ? 'categórica' : type, valores, 'F8 Seguimiento ' + e.label + 'm', reqLabel);
+        }
+      });
+    });
+    addVar(prefix + 'guardado', 'Seguimiento ' + e.label + 'm registrado', 'binario', '0=No 1=Sí', 'F8 Seguimiento', '');
+  });
+
+  return dict;
+}
+
+// ── CSV para Stata/R/SPSS ─────────────────────────────────────────
+function downloadCSV() {
+  const patients = Object.values(DB.patients || {});
+  if (!patients.length) { showToast('Sin pacientes para exportar', 'error'); return; }
+  const rows = patients.map(flatStata);
+  const dict = buildDiccionario();
+  // Orden de columnas según diccionario
+  const cols = dict.map(d => d.varname).filter(c => rows.some(r => c in r));
+  // Agregar cualquier columna extra no en diccionario
+  rows.forEach(r => Object.keys(r).forEach(k => { if (!cols.includes(k)) cols.push(k); }));
+  const esc = v => '"' + String(v ?? '').replace(/"/g, '""') + '"';
+  const csv = [cols.join(','), ...rows.map(r => cols.map(c => esc(r[c] ?? '')).join(','))].join('\r\n');
+  dl(new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8' }), 'RENHIA_stata_' + new Date().toISOString().slice(0,10) + '.csv');
+  showToast('CSV exportado (' + patients.length + ' pacientes · ' + cols.length + ' variables)');
+}
+function importJSON(ev) {
+  const file = ev.target.files[0]; if(!file) return;
+  const fr = new FileReader();
+  fr.onload = () => { try { DB = JSON.parse(fr.result); persist(); showToast('Importación completa'); } catch(e){ showToast('JSON inválido','error'); } };
+  fr.readAsText(file);
+}
+function clearAll() {
+  if (confirm('¿Borrar toda la base local? Esta acción no se puede deshacer.')) { DB={patients:{},admin:DB.admin||{}}; persist(); showToast('Base borrada'); }
+}
+
+// ─── PDF EXPORT ──────────────────────────────────────────────────
+async function exportFormPDF(formId) {
+  const { jsPDF } = window.jspdf;
+  const form = FORMS.find(x => x.id === formId);
+  const data = {};
+  allFields(form).forEach(f => data[f[0]] = val(f));
+  const id = data.id_paciente || 'Sin ID';
+  const doc = new jsPDF({ orientation:'p', unit:'mm', format:'a4' });
+  const W = 210, margin = 14, lineH = 7;
+  let y = 0;
+
+  function checkPage(need=10) { if(y + need > 280) { doc.addPage(); y = 14; } }
+
+  // Header
+  doc.setFillColor(10,37,64);
+  doc.rect(0,0,W,24,'F');
+  doc.setTextColor(255,255,255);
+  doc.setFontSize(14); doc.setFont('helvetica','bold');
+  doc.text('RENHIA — Registro Estandarizado de EHI en Argentina', margin, 10);
+  doc.setFontSize(9); doc.setFont('helvetica','normal');
+  doc.text('Grupo de Encefalopatía Neonatal · CEFEN · SAP', margin, 16);
+  doc.setFontSize(10); doc.setFont('helvetica','normal');
+  doc.text(form.title, margin, 17);
+  doc.text('ID: ' + id, W - margin, 17, {align:'right'});
+  doc.text('Fecha: ' + new Date().toLocaleDateString('es-AR'), W - margin, 10, {align:'right'});
+
+  y = 32;
+  doc.setTextColor(13,31,53);
+
+  form.sections.forEach(sec => {
+    checkPage(14);
+    // Section header
+    doc.setFillColor(230,240,252);
+    doc.rect(margin, y-4, W - margin*2, 9, 'F');
+    doc.setFontSize(10); doc.setFont('helvetica','bold');
+    doc.setTextColor(22,59,110);
+    doc.text(sec[0].toUpperCase(), margin+3, y+2);
+    doc.setTextColor(13,31,53);
+    y += 10;
+
+    sec[1].forEach(f => {
+      const [name, label, , , req] = f;
+      const v = data[name] || '';
+      if (!v && req === 'condicional') return;
+      checkPage(lineH + 2);
+      doc.setFontSize(9); doc.setFont('helvetica','normal');
+      doc.setTextColor(90,100,115);
+      doc.text(label + (req==='obligatoria'?' *':'') + ':', margin+2, y);
+      doc.setFont('helvetica','bold');
+      doc.setTextColor(13,31,53);
+      const display = v || '—';
+      const wrapped = doc.splitTextToSize(display, W - margin*2 - 80);
+      doc.text(wrapped, W - margin - 2, y, {align:'right'});
+      y += lineH * wrapped.length;
+    });
+    y += 4;
+  });
+
+  // Footer
+  checkPage(10);
+  y = 285;
+  doc.setDrawColor(200,215,235); doc.line(margin, y-3, W-margin, y-3);
+  doc.setFontSize(8); doc.setFont('helvetica','normal'); doc.setTextColor(90,100,115);
+  doc.text('RENHIA · Grupo de Encefalopatía Neonatal · CEFEN · SAP | ' + new Date().toLocaleString('es-AR'), margin, y);
+  doc.text('Página 1', W-margin, y, {align:'right'});
+
+  doc.save(`RENHIA_${formId}_${id}.pdf`);
+  showToast('PDF generado');
+}
+
+// ─── PWA ─────────────────────────────────────────────────────────
+let deferredPrompt = null;
+window.addEventListener('beforeinstallprompt', e => {
+  e.preventDefault(); deferredPrompt = e;
+  if (!localStorage.getItem('pwa_dismissed')) $('pwaBanner').classList.add('visible');
+});
+function installPWA() { if(deferredPrompt){ deferredPrompt.prompt(); deferredPrompt.userChoice.then(()=>{ deferredPrompt=null; $('pwaBanner').classList.remove('visible'); }); } }
+function dismissPWA() { $('pwaBanner').classList.remove('visible'); localStorage.setItem('pwa_dismissed','1'); }
+
+// ─── SERVICE WORKER ──────────────────────────────────────────────
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+
+// ─── WIZARD DE CARGA SECUENCIAL ─────────────────────────────────
+
+// Orden de formularios en el wizard (F1→F7)
+const WIZARD_FORMS = ['f1','f2','f3','f4','f5','f6','f7'];
+
+let wizardState = {
+  pacienteId: null,   // ID RENHIA activo
+  formIndex: 0,       // índice actual en WIZARD_FORMS
+};
+
+function abrirWizard(pacienteId, fromIndex) {
+  wizardState.pacienteId = pacienteId;
+  wizardState.formIndex = fromIndex ?? 0;
+  document.getElementById('wizard_overlay').classList.add('open');
+  document.body.style.overflow = 'hidden';
+  renderWizardStep();
+}
+
+function cerrarWizard() {
+  const overlay = document.getElementById('wizard_overlay');
+  overlay.classList.remove('open');
+  overlay.scrollTop = 0;
+  document.body.style.overflow = '';
+  document.documentElement.style.overflow = '';
+  // Pequeño delay para que el navegador procese el cierre del overlay
+  setTimeout(() => {
+    showSection('dashboard');
+    switchHomeTab('carga');
+    renderHomePanel();
+    window.scrollTo(0, 0);
+  }, 50);
+}
+
+function renderWizardProgress() {
+  const p = DB.patients[wizardState.pacienteId] || {};
+  const progressEl = document.getElementById('wizard_progress');
+  const items = WIZARD_FORMS.map((fid, i) => {
+    const form = FORMS.find(x => x.id === fid);
+    const done = !!p[fid];
+    const active = i === wizardState.formIndex;
+    const connector = i < WIZARD_FORMS.length - 1
+      ? `<div class="wiz-connector ${done?'done':''}"><\/div>` : '';
+    return `<div class="wiz-step ${done?'done':''} ${active?'active':''}">
+      <div class="wiz-step-dot">${done ? '✓' : (i+1)}<\/div>
+      <div class="wiz-step-label">F${i+1}<\/div>
+    <\/div>${connector}`;
+  }).join('');
+  progressEl.innerHTML = items;
+  // Scroll active step into view
+  const activeEl = progressEl.querySelector('.wiz-step.active');
+  if (activeEl) activeEl.scrollIntoView({ inline: 'center', behavior: 'smooth' });
+}
+
+function renderWizardStep() {
+  const formId = WIZARD_FORMS[wizardState.formIndex];
+  const form = FORMS.find(x => x.id === formId);
+  const p = DB.patients[wizardState.pacienteId] || {};
+  const isLast = wizardState.formIndex === WIZARD_FORMS.length - 1;
+  const isFirst = wizardState.formIndex === 0;
+
+  // Header
+  document.getElementById('wizard_title').textContent = form.title;
+  document.getElementById('wizard_id_label').textContent = 'ID: ' + wizardState.pacienteId;
+
+  // Progress bar
+  renderWizardProgress();
+
+  // Body — renderizar el formulario
+  let html = `<div class="card" style="margin-bottom:0">
+    <p class="muted" style="margin:0 0 16px">${form.subtitle}<\/p>`;
+  form.sections.forEach(sec => {
+    html += `<h3>${sec[0]}<\/h3><div class="grid">${sec[1].map(f => fieldHTMLwiz(f)).join('')}<\/div>`;
+  });
+  html += `<div id="wiz_errbox" class="errbox" style="margin-top:12px"><\/div><\/div>`;
+  const wizBody = document.getElementById('wizard_body');
+  wizBody.innerHTML = html;
+  document.getElementById('wizard_overlay').scrollTo(0, 0);
+
+  // Pre-fill ID y centro, y datos guardados si existen
+  autoFillWizardFields(formId);
+
+  // Bind conditionals localmente
+  applyConditionals();
+  bindInlineValidationWiz();
+
+  // Botones de acción (sticky)
+  const actionsEl = document.getElementById('wizard_actions');
+  actionsEl.innerHTML = `
+    ${!isFirst ? `<button class="btn-guardar-finalizar" onclick="wizardAnterior()" style="flex-shrink:0">← F${wizardState.formIndex} Anterior<\/button>` : ''}
+    <button class="btn-guardar-finalizar" onclick="wizardGuardarFinalizar('${formId}')">
+      💾 Guardar y finalizar carga
+    <\/button>
+    ${!isLast
+      ? `<button class="btn-guardar-siguiente" onclick="wizardGuardarSiguiente('${formId}')">
+          Guardar y continuar → F${wizardState.formIndex + 2}
+          <svg width="16" height="16" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M10.293 3.293a1 1 0 011.414 0l6 6a1 1 0 010 1.414l-6 6a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-4.293-4.293a1 1 0 010-1.414z" clip-rule="evenodd"/><\/svg>
+        <\/button>`
+      : `<button class="btn-guardar-siguiente" onclick="wizardGuardarFinalizar('${formId}', true)">
+          ✅ Guardar y cerrar Etapa 1
+        <\/button>`
+    }`;
+
+  // Sarnat/Thompson listeners (con prefijo wiz_)
+  ['sarnat_conciencia','sarnat_convulsiones','sarnat_tono','sarnat_reflejo_moro','sarnat_pupilas','sarnat_respiracion'].forEach(f => {
+    const el = document.getElementById('wiz_' + f); if(el) el.addEventListener('change', wizCalcSarnat);
+  });
+  // Thompson listeners removed (score manual)
+  // Condicionales del wizard al cambiar cualquier select
+  document.getElementById('wizard_body')?.addEventListener('change', wizApplyConditionals);
+}
+
+function fieldHTMLwiz(f) {
+  const [name, label, type, opts, req, hint] = f;
+  const wid = 'wiz_' + name;
+  const tag = `<span class="tag ${req}">${req==='obligatoria'?'OBL':req==='recomendada'?'REC':'COND'}<\/span>`;
+  const common = `data-name="${name}" data-req="${req}" data-wiz="1"`;
+  const isComputed = ['sarnat'].includes(name);
+  const readonlyAttr = (isComputed || name==='id_paciente' || name==='centro')
+    ? ' readonly style="background:#f0f5fc;font-weight:700;color:var(--navy);cursor:default"' : '';
+  const minAttr = name==='edad_gestacional' ? ' min="35" max="44"'
+    : name==='peso_nacer' ? ' min="1800"'
+    : name.includes('apgar') ? ' min="0" max="10"' : '';
+  const step = (name.includes('ph')||name.includes('be')||name.includes('lactato')||name.includes('temperatura')||name.includes('fio2')) ? ' step="0.01"' : '';
+
+  if (type === 'select')
+    return `<div class="field" ${common}>
+      <label><span>${label}<\/span>${tag}<\/label>
+      <select id="${wid}"><option value="">Seleccionar…<\/option>${opts.map(o=>`<option value="${o}">${o}<\/option>`).join('')}<\/select>
+      ${hint?`<div class="hint">${hint}<\/div>`:''}
+      <div class="field-msg" id="msg_${wid}"><\/div>
+    <\/div>`;
+  if (type === 'checkbox')
+    return `<div class="field" ${common}>
+      <label><span>${label}<\/span>${tag}<\/label>
+      <div class="checks" id="${wid}">${opts.map(o=>`<label><input type="checkbox" value="${o}"> <span>${o}<\/span><\/label>`).join('')}<\/div>
+      ${hint?`<div class="hint">${hint}<\/div>`:''}
+    <\/div>`;
+  return `<div class="field" ${common}>
+    <label><span>${label}<\/span>${tag}<\/label>
+    <input id="${wid}" type="${type}"${step}${readonlyAttr}${minAttr}>
+    <div class="field-msg" id="msg_${wid}"><\/div>
+    ${hint?`<div class="hint">${hint}<\/div>`:''}
+  <\/div>`;
+}
+
+function autoFillWizardFields(formId) {
+  const a = DB.admin || {};
+  const p = DB.patients[wizardState.pacienteId] || {};
+  const form = FORMS.find(x => x.id === formId);
+  const existing = p[formId] || {};
+
+  allFields(form).forEach(f => {
+    const [name,,type] = f;
+    const wid = 'wiz_' + name;
+    if (name === 'id_paciente') {
+      const el = document.getElementById(wid);
+      if (el) el.value = wizardState.pacienteId;
+    } else if (name === 'centro') {
+      const el = document.getElementById(wid);
+      if (el) el.value = a.nombre || '';
+    } else if (existing[name] !== undefined && existing[name] !== null && existing[name] !== '') {
+      const v = existing[name];
+      if (type === 'checkbox') {
+        const container = document.getElementById(wid);
+        if (!container) return;
+        String(v).split('|').forEach(val => {
+          const cb = container.querySelector(`input[value="${val}"]`);
+          if (cb) cb.checked = true;
+        });
+      } else {
+        const el = document.getElementById(wid);
+        if (el) el.value = v;
+      }
+    }
+  });
+  wizApplyConditionals();
+  wizCalcSarnat();
+  wizCalcThompson();
+}
+
+function wizApplyConditionals() {
+  const wq = name => document.querySelector(`#wizard_body [data-name="${name}"]`);
+  const wc = (field, ctrl, need) => {
+    const card = wq(field); if(!card) return;
+    const ctrlEl = document.getElementById('wiz_' + ctrl);
+    const ctrlVal = ctrlEl ? ctrlEl.value : '';
+    card.classList.toggle('hiddenCond', ctrlVal !== need);
+  };
+  wc('tipo_evento_hipoxico','evento_hipoxico','Sí');
+  wc('centro_nacimiento','condicion_nacimiento','Outborn');
+  wc('tiempo_traslado','condicion_nacimiento','Outborn');
+  wc('dosis_adrenalina','adrenalina','Sí');
+  wc('via_adrenalina','adrenalina','Sí');
+  wc('resultado_aeeg','aeeg_realizado','Sí');
+  ['inicio_ht','tiempo_a_ht','tipo_ht','metodo_ht','temperatura_objetivo','fin_ht'].forEach(x=>wc(x,'ht_realizada','Sí'));
+  wc('tipo_evento_adverso','eventos_adversos_ht','Sí');
+  ['inicio_rewarming','complicaciones_rewarming'].forEach(x=>wc(x,'ht_realizada','Sí'));
+  wc('motivo_no_ht','ht_realizada','No');
+  wc('tipo_droga_vasoactiva','drogas_vasoactivas','Sí');
+  wc('numero_drogas_vasoactivas','drogas_vasoactivas','Sí');
+  wc('numero_anticonvulsivantes','anticonvulsivantes','Sí');
+  wc('resultado_eco_cerebral','eco_cerebral_realizada','Sí');
+  ['dia_rmn','patron_lesion_rmn','severidad_lesion_rmn','score_lesion_rmn'].forEach(x=>wc(x,'rmn_realizada','Sí'));
+  wc('tipo_medicacion','medicacion_alta','Sí');
+  ['metodo_enfriamiento_outborn','traslado_termico'].forEach(x=>wc(x,'condicion_nacimiento','Outborn'));
+}
+
+function wizCalcSarnat() {
+  const g = n => document.getElementById('wiz_' + n)?.value || '';
+  const fields = ['sarnat_conciencia','sarnat_convulsiones','sarnat_tono','sarnat_reflejo_moro','sarnat_pupilas','sarnat_respiracion'];
+  const vals = fields.map(g);
+  if (!vals.every(v => v)) return;
+  const scores = vals.map(v => { const m = v.match(/\((\d+)\)/); return m ? +m[1] : 0; });
+  const total = scores.reduce((a,b)=>a+b,0);
+  const el = document.getElementById('wiz_sarnat');
+  if (el) el.value = total <= 3 ? 'Leve' : total <= 6 ? 'Moderado' : 'Grave';
+}
+
+function wizCalcThompson() {
+  // Thompson score se ingresa manualmente (0-22)
+}
+
+function bindInlineValidationWiz() {
+  document.querySelectorAll('#wizard_body input[type=number]').forEach(el => {
+    el.addEventListener('input', () => {
+      // validateField uses el.id — adapt for wiz_ prefix
+      const name = el.id.replace(/^wiz_/, '');
+      const msgEl = document.getElementById('msg_' + el.id);
+      if (!msgEl) return;
+      let msg = '';
+      const v = parseFloat(el.value);
+      if (name.includes('apgar') && !isNaN(v) && (v < 0 || v > 10)) msg = 'Rango válido: 0–10';
+      if (name === 'ph_cordon' && !isNaN(v) && (v < 6.5 || v > 7.5)) msg = 'Rango esperado: 6.5–7.5';
+      if (name === 'thompson_score' && !isNaN(v) && (v < 0 || v > 22)) msg = 'Rango válido: 0–22';
+      if (name === 'temperatura_objetivo' && !isNaN(v) && (v < 32 || v > 35)) msg = 'Rango habitual: 32–35 °C';
+      if (name === 'tiempo_a_ht' && !isNaN(v) && v > 360) msg = '⚠️ Fuera de ventana (>6h)';
+      if (name === 'peso_nacer' && !isNaN(v) && (v < 1800 || v > 6000)) msg = 'Rango: 1800–6000 g';
+      if (name === 'edad_gestacional' && !isNaN(v) && v < 35) { msg = '⚠️ EG < 35s: fuera de criterio'; el.value = ''; }
+      if (name === 'edad_gestacional' && !isNaN(v) && v > 44) { msg = '⚠️ EG > 44s: verificar'; el.value = ''; }
+      if (name === 'glucemia_30min' && !isNaN(v) && (v < 10 || v > 600)) msg = 'Rango esperado: 10–600 mg/dL';
+      if (name === 'temperatura_ingreso' && !isNaN(v) && (v < 30 || v > 41)) msg = 'Rango esperado: 30–41 °C';
+      el.closest('.field').classList.toggle('field-error', !!msg);
+      msgEl.textContent = msg;
+      msgEl.classList.toggle('show', !!msg);
+    });
+  });
+}
+
+function wizVal(f) {
+  const [name,,type] = f;
+  const wid = 'wiz_' + name;
+  if (type === 'checkbox') {
+    const container = document.getElementById(wid);
+    if (!container) return '';
+    return [...container.querySelectorAll('input:checked')].map(x=>x.value).join('|');
+  }
+  return (document.getElementById(wid)?.value || '').trim();
+}
+
+function wizardRecopilarDatos(formId) {
+  const form = FORMS.find(x => x.id === formId);
+  const data = {};
+  allFields(form).forEach(f => { data[f[0]] = wizVal(f); });
+  // Siempre usar el ID del wizard como fuente de verdad (evita problemas de espacios)
+  data.id_paciente = (wizardState.pacienteId || '').trim();
+  return data;
+}
+
+function wizardGuardarSiguiente(formId) {
+  const data = wizardRecopilarDatos(formId);
+  const errs = validations(formId, data);
+  const errBox = document.getElementById('wiz_errbox');
+  if (errs.length) {
+    const nextNum = wizardState.formIndex + 2;
+    errBox.innerHTML = '<ul>' + errs.map(e => `<li>${e}<\/li>`).join('') +
+      '<\/ul><div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap">' +
+      `<button onclick="wizardAvanzarSinGuardar()" style="background:#f3f4f6;color:#374151;border:1px solid #d1d5db;border-radius:8px;padding:8px 14px;font-size:13px;font-weight:700;cursor:pointer">Continuar a F${nextNum} sin guardar este<\/button>` +
+      `<button onclick="wizardGuardarYAvanzar('${formId}')" style="background:#1d6fdc;color:#fff;border:none;border-radius:8px;padding:8px 14px;font-size:13px;font-weight:700;cursor:pointer">Guardar igual y continuar →<\/button>` +
+      '<\/div>';
+    errBox.classList.add('show');
+    errBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    return;
+  }
+  errBox.classList.remove('show');
+  _wizardPersistForm(formId, data);
+  wizardAvanzar();
+}
+
+function wizardAvanzar() {
+  wizardState.formIndex++;
+  document.getElementById('wizard_body').innerHTML = '';
+  document.getElementById('wizard_overlay').scrollTop = 0;
+  renderWizardStep();
+}
+
+function wizardAvanzarSinGuardar() {
+  wizardAvanzar();
+}
+
+function wizardGuardarYAvanzar(formId) {
+  const data = wizardRecopilarDatos(formId);
+  _wizardPersistForm(formId, data);
+  wizardAvanzar();
+}
+
+function wizardGuardarFinalizar(formId, showComplete) {
+  const data = wizardRecopilarDatos(formId);
+  const errs = validations(formId, data);
+  const errBox = document.getElementById('wiz_errbox');
+
+  if (errs.length) {
+    // Mostrar errores pero ofrecer opción de salir de todas formas
+    errBox.innerHTML = '<ul>' + errs.map(e => `<li>${e}<\/li>`).join('') +
+      '<\/ul><div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap">' +
+      `<button onclick="wizardSalirSinGuardar()" style="background:#f3f4f6;color:#374151;border:1px solid #d1d5db;border-radius:8px;padding:8px 14px;font-size:13px;font-weight:700;cursor:pointer">← Salir sin guardar este formulario<\/button>` +
+      `<button onclick="wizardGuardarIgual('${formId}', ${!!showComplete})" style="background:#1d6fdc;color:#fff;border:none;border-radius:8px;padding:8px 14px;font-size:13px;font-weight:700;cursor:pointer">💾 Guardar igual y salir<\/button>` +
+      '<\/div>';
+    errBox.classList.add('show');
+    errBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    return;
+  }
+
+  errBox.classList.remove('show');
+  _wizardPersistForm(formId, data);
+  if (showComplete) {
+    showToast('✅ Etapa 1 completa para ' + wizardState.pacienteId);
+  } else {
+    showToast('💾 ' + FORMS.find(x=>x.id===formId)?.title.split('—')[0].trim() + ' guardado');
+  }
+  cerrarWizard();
+}
+
+// Guardar aunque haya campos obligatorios vacíos y salir
+function wizardGuardarIgual(formId, showComplete) {
+  const data = wizardRecopilarDatos(formId);
+  _wizardPersistForm(formId, data);
+  showToast('💾 Guardado parcialmente — podés completarlo más tarde');
+  cerrarWizard();
+}
+
+// Salir sin guardar el formulario actual
+function wizardSalirSinGuardar() {
+  showToast('Formulario no guardado — podés retomarlo desde Carga de datos');
+  cerrarWizard();
+}
+
+function wizardAnterior() {
+  if (wizardState.formIndex > 0) {
+    wizardState.formIndex--;
+    document.getElementById('wizard_body').innerHTML = '';
+    renderWizardStep();
+  }
+}
+
+function _wizardPersistForm(formId, data) {
+  const id = wizardState.pacienteId;
+  data._saved_at = new Date().toISOString();
+  DB.patients[id] = DB.patients[id] || { id_paciente: id, created_at: new Date().toISOString() };
+  DB.patients[id][formId] = data;
+  DB.patients[id].updated_at = new Date().toISOString();
+  persist();
+}
+
+// ─── HOME TABS & PANELS ──────────────────────────────────────────
+
+function switchHomeTab(tab) {
+  document.getElementById('tab_carga').classList.toggle('active', tab === 'carga');
+  document.getElementById('tab_busqueda').classList.toggle('active', tab === 'busqueda');
+  document.getElementById('panel_carga').classList.toggle('active', tab === 'carga');
+  document.getElementById('panel_busqueda').classList.toggle('active', tab === 'busqueda');
+  if (tab === 'busqueda') {
+    setTimeout(() => { const el = $('homeSearch'); if(el) { el.focus(); renderHomeBusqueda(); } }, 80);
+  }
+}
+
+function renderHomePanel() {
+  const a = DB.admin || {};
+  const configured = !!(a.nombre && a.ctr);
+
+  // Mostrar bloque según si hay admin
+  const sinAdmin = $('carga_sin_admin');
+  const conAdmin = $('carga_con_admin');
+  if (!configured) {
+    if (sinAdmin) sinAdmin.style.display = 'block';
+    if (conAdmin) conAdmin.style.display = 'none';
+    return;
+  }
+  if (sinAdmin) sinAdmin.style.display = 'none';
+  if (conAdmin) conAdmin.style.display = 'block';
+
+  // Actualizar preview del próximo ID
+  const previewEl = $('home_id_preview');
+  const codigo = $('admin_codigo')?.textContent?.trim() || '—';
+  if (previewEl) previewEl.textContent = codigo;
+  if ($('home_centro_preview')) $('home_centro_preview').textContent = a.nombre || '';
+  if ($('home_seq_preview')) $('home_seq_preview').textContent = 'Secuencia #' + String(a.seq || 1).padStart(5, '0');
+
+  // Pacientes con Etapa 1 incompleta
+  const ps = Object.values(DB.patients || {});
+  const incE1 = ps.filter(p => !etapa1Completa(p));
+  const cardE1 = $('carga_incompletos_card');
+  const listE1 = $('carga_incompletos_list');
+  if (cardE1) cardE1.style.display = incE1.length ? 'block' : 'none';
+  if (listE1 && incE1.length) {
+    listE1.innerHTML = incE1.map(p => {
+      const formsOk = FORMS.filter(f => f.group !== 'seguimiento' && p[f.id]).map(f => f.id.toUpperCase());
+      const formsMiss = FORMS.filter(f => f.group !== 'seguimiento' && !p[f.id]).map(f => f.id.toUpperCase());
+      return `<div class="pt-card" onclick="continuarCarga('${p.id_paciente}')">
+        <div class="pt-card-id">${p.id_paciente}<\/div>
+        <div class="pt-card-info">
+          <div class="pt-card-name">${p.f1?.centro || a.nombre || '—'} · EG ${p.f1?.edad_gestacional ? p.f1.edad_gestacional+'s' : '?'} · ${p.f1?.sexo || '?'}<\/div>
+          <div class="pt-card-meta">
+            ${formsOk.map(f=>`<span class="pill done">${f}<\/span>`).join('')}
+            ${formsMiss.map(f=>`<span class="pill miss">${f}<\/span>`).join('')}
+          <\/div>
+        <\/div>
+        <div class="pt-card-actions">
+          <button class="btn-accion-continuar" onclick="event.stopPropagation();continuarCarga('${p.id_paciente}')">📝 Continuar E1<\/button>
+          <button class="btn-accion-ver" onclick="event.stopPropagation();verFichaPaciente('${p.id_paciente}')">👁 Ver ficha<\/button>
+        <\/div>
+      <\/div>`;
+    }).join('');
+  }
+
+  // Pacientes con Etapa 2 incompleta (vivos sin seguimiento completo)
+  const incE2 = ps.filter(p => p.f7?.sobrevida_alta === 'Vivo' && etapa2Estado(p) !== 'completa');
+  const cardE2 = $('carga_seg_card');
+  const listE2 = $('carga_seg_list');
+  if (cardE2) cardE2.style.display = incE2.length ? 'block' : 'none';
+  if (listE2 && incE2.length) {
+    listE2.innerHTML = incE2.map(p => {
+      const e2st = etapa2Estado(p);
+      const stLabel = e2st === 'parcial' ? '⏳ En curso' : '○ No iniciado';
+      const stColor = e2st === 'parcial' ? 'var(--warn)' : 'var(--txt2)';
+      return `<div class="pt-card" onclick="irASeguimiento('${p.id_paciente}')">
+        <div class="pt-card-id">${p.id_paciente}<\/div>
+        <div class="pt-card-info">
+          <div class="pt-card-name">${p.f1?.centro || a.nombre || '—'} · ${p.f3?.severidad_ehi_final || '?'} · HT: ${p.f4?.ht_realizada || '?'}<\/div>
+          <div class="pt-card-meta" style="color:${stColor};font-weight:600">${stLabel}<\/div>
+        <\/div>
+        <div class="pt-card-actions">
+          <button class="btn-accion-seg" onclick="event.stopPropagation();irASeguimiento('${p.id_paciente}')">📈 Seguimiento E2<\/button>
+          <button class="btn-accion-ver" onclick="event.stopPropagation();verFichaPaciente('${p.id_paciente}')">👁 Ver ficha<\/button>
+        <\/div>
+      <\/div>`;
+    }).join('');
+  }
+}
+
+function iniciarNuevoPaciente() {
+  if (!DB.admin?.nombre) { showToast('Configure el centro primero', 'error'); showSection('administracion'); return; }
+  const codigo = ($('admin_codigo')?.textContent?.trim() || '').replace(/\s+/g, '');
+  if (!codigo || codigo === '—') { showToast('Configure administración primero', 'error'); return; }
+  // Crear registro del paciente si no existe
+  if (!DB.patients[codigo]) {
+    DB.patients[codigo] = { id_paciente: codigo, created_at: new Date().toISOString() };
+    persist();
+  }
+  // Avanzar secuencia
+  nextSeq();
+  // Abrir wizard en F1
+  abrirWizard(codigo, 0);
+}
+
+function renderHomeBusqueda() {
+  const query = ($('homeSearch')?.value || '').trim().toUpperCase();
+  const ps = Object.values(DB.patients || {});
+  const container = $('home_busqueda_results');
+  if (!container) return;
+
+  let filtered = ps;
+  if (query) {
+    filtered = ps.filter(p =>
+      p.id_paciente?.includes(query) ||
+      p.f1?.centro?.toUpperCase().includes(query) ||
+      JSON.stringify(p).toUpperCase().includes(query)
+    );
+  }
+
+  if (!ps.length) {
+    container.innerHTML = '<p class="muted" style="text-align:center;padding:20px">Sin pacientes registrados aún.<\/p>';
+    return;
+  }
+  if (!filtered.length) {
+    container.innerHTML = '<p class="muted" style="text-align:center;padding:16px">Sin resultados para "' + query + '".<\/p>';
+    return;
+  }
+
+  container.innerHTML = `<div class="busqueda-results">${filtered.map(p => {
+    const e1ok = etapa1Completa(p);
+    const e2st = etapa2Estado(p);
+    const e2txt = { completa: '✓ E2 completa', parcial: '⏳ E2 en curso', pendiente: 'E2 pendiente' };
+    const e2color = { completa: '#166534', parcial: '#92400e', pendiente: '#6b7280' };
+    const formsOk = FORMS.filter(f => f.group !== 'seguimiento' && p[f.id]).map(f => `<span class="pill done">${f.id.toUpperCase()}<\/span>`).join('');
+    const formsMiss = FORMS.filter(f => f.group !== 'seguimiento' && !p[f.id]).map(f => `<span class="pill miss">${f.id.toUpperCase()}<\/span>`).join('');
+    return `<div class="pt-card">
+      <div class="pt-card-id">${p.id_paciente}<\/div>
+      <div class="pt-card-info">
+        <div class="pt-card-name">${p.f1?.centro || DB.admin?.nombre || '—'} · EG ${p.f1?.edad_gestacional ? p.f1.edad_gestacional+'s':'?'} · ${p.f1?.sexo||'?'} · Alta: ${p.f7?.sobrevida_alta||'?'}<\/div>
+        <div class="pt-card-meta" style="margin-top:4px">
+          <span class="etapa-badge ${e1ok?'completa':'parcial'}" style="font-size:10px;padding:2px 8px;margin-right:6px">${e1ok?'✓ E1 completa':'E1 incompleta'}<\/span>
+          <span style="font-size:11px;font-weight:700;color:${e2color[e2st]}">${e2txt[e2st]}<\/span>
+        <\/div>
+        <div class="pt-card-meta" style="margin-top:4px">${formsOk}${formsMiss}<\/div>
+      <\/div>
+      <div class="pt-card-actions">
+        <button class="btn-accion-ver" onclick="verFichaPaciente('${p.id_paciente}')">👁 Ver ficha<\/button>
+        ${!e1ok ? `<button class="btn-accion-continuar" onclick="continuarCarga('${p.id_paciente}')">📝 Continuar E1<\/button>` : ''}
+        <button class="btn-accion-seg" onclick="irASeguimiento('${p.id_paciente}')">📈 E2<\/button>
+      <\/div>
+    <\/div>`;
+  }).join('')}<\/div>
+  <p class="muted" style="font-size:12px;margin-top:10px;text-align:center">${filtered.length} paciente${filtered.length!==1?'s':''} encontrado${filtered.length!==1?'s':''}<\/p>`;
+}
+
+
+// ═══════════════════════════════════════════════════════════════
+// ─── SECCIÓN REGISTROS ─────────────────────────────────────────
+// ═══════════════════════════════════════════════════════════════
+
+// Mapa: nombre_campo → {label, tipo, opciones, capa, formulario}
+function buildVarDict() {
+  const dict = {};
+  FORMS.forEach(form => {
+    allFields(form).forEach(f => {
+      const [name, label, type, opts, req] = f;
+      if (name === 'id_paciente') return;
+      if (!dict[name]) dict[name] = { label, type, opts, req, form: form.title.split('—')[0].trim(), formId: form.id };
+    });
+  });
+  return dict;
+}
+
+// ── Render de la sección Registros ──────────────────────────────
+function renderRegistros() {
+  const search = (document.getElementById('reg_search')?.value || '').toLowerCase();
+  const filterEtapa = document.getElementById('reg_filter_etapa')?.value || '';
+  const sort = document.getElementById('reg_sort')?.value || 'desc';
+
+  let patients = Object.values(DB.patients || {});
+
+  // Filtrar
+  if (search) {
+    patients = patients.filter(p =>
+      (p.id_paciente || '').toLowerCase().includes(search) ||
+      (p.f1?.centro || '').toLowerCase().includes(search) ||
+      (p.f1?.fecha_nacimiento || '').includes(search)
+    );
+  }
+  if (filterEtapa === 'completa') patients = patients.filter(etapa1Completa);
+  if (filterEtapa === 'incompleta') patients = patients.filter(p => !etapa1Completa(p));
+
+  // Ordenar
+  patients.sort((a, b) => {
+    if (sort === 'id') return (a.id_paciente || '').localeCompare(b.id_paciente || '');
+    const da = new Date(a.updated_at || 0), db2 = new Date(b.updated_at || 0);
+    return sort === 'asc' ? da - db2 : db2 - da;
+  });
+
+  // Resumen
+  const all = Object.values(DB.patients || {});
+  const nTotal = all.length;
+  const nCompletos = all.filter(etapa1Completa).length;
+  const nConHT = all.filter(p => p.f4?.ht_realizada === 'Sí').length;
+  const nFallecidos = all.filter(p => p.f7?.sobrevida_alta === 'Fallecido').length;
+
+  const summaryEl = document.getElementById('reg_summary_bar');
+  if (summaryEl) summaryEl.innerHTML = `
+    <div class="reg-stat"><div class="reg-stat-n">${nTotal}<\/div><div class="reg-stat-l">Pacientes registrados<\/div><\/div>
+    <div class="reg-stat"><div class="reg-stat-n" style="color:#16a34a">${nCompletos}<\/div><div class="reg-stat-l">Etapa 1 completa<\/div><\/div>
+    <div class="reg-stat"><div class="reg-stat-n" style="color:#1d6fdc">${nConHT}<\/div><div class="reg-stat-l">Con hipotermia<\/div><\/div>
+    <div class="reg-stat"><div class="reg-stat-n" style="color:#dc2626">${nFallecidos}<\/div><div class="reg-stat-l">Fallecidos al alta<\/div><\/div>
+  `;
+
+  const listEl = document.getElementById('reg_list');
+  if (!listEl) return;
+
+  if (!patients.length) {
+    listEl.innerHTML = `<div class="reg-empty">
+      <div class="reg-empty-icon">📭<\/div>
+      <div style="font-weight:700;font-size:16px;margin-bottom:6px">Sin registros<\/div>
+      <div style="font-size:14px">${search || filterEtapa ? 'No hay resultados para el filtro aplicado.' : 'Aún no se han cargado pacientes en esta base.'}<\/div>
+    <\/div>`;
+    return;
+  }
+
+  const clinicForms = FORMS.filter(f => f.group !== 'seguimiento');
+  listEl.innerHTML = patients.map(p => {
+    const e1 = etapa1Completa(p);
+    const e2 = etapa2Estado(p);
+    const fechaNac = p.f1?.fecha_nacimiento ? new Date(p.f1.fecha_nacimiento).toLocaleDateString('es-AR') : '—';
+    const centro = p.f1?.centro || p.admin?.centro || '—';
+    const updatedStr = p.updated_at ? new Date(p.updated_at).toLocaleString('es-AR') : '';
+
+    const formsHTML = clinicForms.map(form => {
+      const done = !!p[form.id];
+      const savedAt = done && p[form.id]._saved_at ? new Date(p[form.id]._saved_at).toLocaleDateString('es-AR') : '';
+      return `<div class="reg-form-row ${done ? 'done' : 'pend'}">
+        <span class="reg-form-icon">${done ? '✅' : '⬜'}<\/span>
+        <span class="reg-form-title">${form.title.split('—')[1]?.trim() || form.title}<\/span>
+        ${savedAt ? `<span class="reg-form-date">${savedAt}<\/span>` : ''}
+      <\/div>`;
+    }).join('');
+
+    const e2badge = e2 === 'completa'
+      ? `<span class="reg-badge ok">✓ Seg. completo<\/span>`
+      : e2 === 'parcial'
+        ? `<span class="reg-badge warn">⏳ Seg. parcial<\/span>`
+        : `<span class="reg-badge" style="background:#f3f4f6;color:#6b7280">○ Sin seguimiento<\/span>`;
+
+    return `<div class="reg-card">
+      <div class="reg-card-header">
+        <div>
+          <div class="reg-card-id">${p.id_paciente || '—'}<\/div>
+          <div class="reg-card-fecha">Nacimiento: ${fechaNac} · ${centro}${updatedStr ? ' · Actualizado: ' + updatedStr : ''}<\/div>
+        <\/div>
+        <div class="reg-card-badges">
+          ${e1
+            ? `<span class="reg-badge ok">✅ Etapa 1 completa<\/span>`
+            : `<span class="reg-badge warn">⚠ Etapa 1 incompleta<\/span>`}
+          ${e2badge}
+        <\/div>
+      <\/div>
+      <div class="reg-card-forms">${formsHTML}<\/div>
+      <div class="reg-card-actions">
+        <button class="reg-btn primary" onclick="editarFicha('${p.id_paciente}')">
+          ✏️ Editar ficha
+        <\/button>
+        <button class="reg-btn success" onclick="exportPDFFicha('${p.id_paciente}')">
+          📄 Descargar PDF Etapa 1
+        <\/button>
+        <button class="reg-btn secondary" onclick="irASeguimiento('${p.id_paciente}')">
+          📈 Seguimiento
+        <\/button>
+        <button class="reg-btn secondary" onclick="exportExcelPaciente('${p.id_paciente}')" style="background:#e8f5e9;color:#145a32;border-color:#a5d6a7">
+          📊 Excel individual
+        <\/button>
+      <\/div>
+    <\/div>`;
+  }).join('');
+}
+
+// ── PDF de ficha completa Etapa 1 ───────────────────────────────
+async function exportPDFFicha(patientId) {
+  const p = DB.patients[patientId];
+  if (!p) { showToast('Paciente no encontrado', 'error'); return; }
+
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF({ orientation: 'p', unit: 'mm', format: 'a4' });
+  const W = 210, margin = 14;
+  let y = 0;
+
+  function checkPage(need = 12) {
+    if (y + need > 282) { doc.addPage(); y = 14; }
+  }
+
+  // ── Encabezado ──
+  doc.setFillColor(10, 37, 64);
+  doc.rect(0, 0, W, 26, 'F');
+  doc.setTextColor(255, 255, 255);
+  doc.setFontSize(15); doc.setFont('helvetica', 'bold');
+  doc.text('RENHIA — Registro Estandarizado Nacional EHI', margin, 10);
+  doc.setFontSize(10); doc.setFont('helvetica', 'normal');
+  doc.text('Sociedad Argentina de Pediatría — CEFEN', margin, 16);
+  doc.setFontSize(9);
+  doc.text('Generado: ' + new Date().toLocaleString('es-AR'), margin, 22);
+  y = 34;
+
+  // ── ID, Estado y fechas ──
+  const e1 = etapa1Completa(p);
+  const fechaNac = p.f1?.fecha_nacimiento ? new Date(p.f1.fecha_nacimiento).toLocaleString('es-AR') : 'No registrada';
+  const centro = p.f1?.centro || '—';
+
+  // Caja de identificación
+  doc.setFillColor(240, 245, 252);
+  doc.setDrawColor(200, 216, 238);
+  doc.roundedRect(margin, y, W - 2 * margin, 22, 3, 3, 'FD');
+
+  doc.setTextColor(10, 37, 64);
+  doc.setFontSize(14); doc.setFont('helvetica', 'bold');
+  doc.text('ID RENHIA: ' + (p.id_paciente || '—'), margin + 5, y + 8);
+
+  doc.setFontSize(9); doc.setFont('helvetica', 'normal');
+  doc.setTextColor(74, 99, 130);
+  doc.text('Fecha de nacimiento: ' + fechaNac, margin + 5, y + 14);
+  doc.text('Centro: ' + centro, margin + 5, y + 19);
+
+  // Badge de estado
+  if (e1) {
+    doc.setFillColor(22, 163, 74);
+    doc.roundedRect(W - margin - 52, y + 4, 50, 14, 3, 3, 'F');
+    doc.setTextColor(255, 255, 255);
+    doc.setFontSize(10); doc.setFont('helvetica', 'bold');
+    doc.text('✓ ETAPA 1', W - margin - 52 + 7, y + 10);
+    doc.setFontSize(8);
+    doc.text('COMPLETA', W - margin - 52 + 12, y + 15);
+  } else {
+    doc.setFillColor(239, 68, 68);
+    doc.roundedRect(W - margin - 52, y + 4, 50, 14, 3, 3, 'F');
+    doc.setTextColor(255, 255, 255);
+    doc.setFontSize(9); doc.setFont('helvetica', 'bold');
+    doc.text('⚠ INCOMPLETA', W - margin - 52 + 4, y + 12);
+  }
+  y += 28;
+
+  // ── Formularios clínicos (F1–F7) ──
+  const clinicForms = FORMS.filter(f => f.group !== 'seguimiento');
+  const formLabels = {};
+  FORMS.forEach(form => { allFields(form).forEach(f => { formLabels[f[0]] = { label: f[1], type: f[2] }; }); });
+
+  clinicForms.forEach(form => {
+    const data = p[form.id];
+    const done = !!data;
+    checkPage(16);
+
+    // Título del formulario
+    const titleColor = done ? [6, 95, 70] : [153, 27, 27];
+    const bgColor = done ? [236, 253, 245] : [254, 242, 242];
+    const borderColor = done ? [167, 243, 208] : [252, 165, 165];
+
+    doc.setFillColor(...bgColor);
+    doc.setDrawColor(...borderColor);
+    doc.roundedRect(margin, y, W - 2 * margin, 9, 2, 2, 'FD');
+    doc.setTextColor(...titleColor);
+    doc.setFontSize(10); doc.setFont('helvetica', 'bold');
+    doc.text(form.title + (done ? '   ✓' : '   ✗ Pendiente'), margin + 4, y + 6);
+    if (done && data._saved_at) {
+      doc.setFontSize(7); doc.setFont('helvetica', 'normal');
+      doc.setTextColor(107, 114, 128);
+      doc.text('Guardado: ' + new Date(data._saved_at).toLocaleString('es-AR'), W - margin - 4, y + 6, { align: 'right' });
+    }
+    y += 11;
+
+    if (!done) { y += 2; return; }
+
+    // Variables del formulario — en 2 columnas
+    const entries = Object.entries(data).filter(([k, v]) => k !== 'id_paciente' && !k.startsWith('_') && v !== '' && v !== null && v !== undefined);
+    const col = Math.ceil(entries.length / 2);
+    const colW = (W - 2 * margin - 4) / 2;
+
+    entries.forEach(([k, v], i) => {
+      const xOff = i < col ? 0 : colW + 4;
+      const yRow = y + (i < col ? i : i - col) * 6;
+      checkPage(6);
+      doc.setFontSize(7); doc.setFont('helvetica', 'normal');
+      doc.setTextColor(107, 114, 128);
+      const lbl = formLabels[k]?.label || k;
+      const displayV = String(v).replace(/\|/g, ', ');
+      doc.text(lbl + ':', margin + xOff + 2, yRow);
+      doc.setFont('helvetica', 'bold');
+      doc.setTextColor(13, 31, 53);
+      const truncated = displayV.length > 38 ? displayV.slice(0, 36) + '…' : displayV;
+      doc.text(truncated, margin + xOff + 2 + doc.getTextWidth(lbl + ': '), yRow);
+    });
+
+    y += Math.ceil(entries.length / 2) * 6 + 6;
+    checkPage(4);
+    doc.setDrawColor(200, 216, 238);
+    doc.line(margin, y - 2, W - margin, y - 2);
+  });
+
+  // ── Pie de página en última hoja ──
+  const pageCount = doc.getNumberOfPages();
+  for (let pg = 1; pg <= pageCount; pg++) {
+    doc.setPage(pg);
+    doc.setFontSize(7); doc.setFont('helvetica', 'normal');
+    doc.setTextColor(156, 163, 175);
+    doc.text('RENHIA — SAP/CEFEN | ' + (p.id_paciente || '') + ' | Página ' + pg + ' de ' + pageCount, W / 2, 292, { align: 'center' });
+  }
+
+  const fname = 'RENHIA_Etapa1_' + (p.id_paciente || 'paciente').replace(/[^a-zA-Z0-9_-]/g, '_') + '.pdf';
+  doc.save(fname);
+  showToast('PDF descargado: ' + fname);
+}
+
+// ── EXPORTACIÓN EXCEL COMPLETA ───────────────────────────────────
+
+// Diccionario de variables con metadatos completos
+function buildFullVarDict() {
+  const dict = [];
+  const seen = new Set();
+  FORMS.forEach(form => {
+    allFields(form).forEach(f => {
+      const [name, label, type, opts, req] = f;
+      if (name === 'id_paciente') return;
+      if (seen.has(name)) return;
+      seen.add(name);
+      const capaMap = { obligatoria: 'A', recomendada: 'B', condicional: 'B' };
+      dict.push({
+        variable: name,
+        etiqueta: label,
+        tipo: type,
+        opciones: opts ? opts.join(' | ') : '',
+        requerida: req,
+        capa: capaMap[req] || 'B',
+        formulario: form.title.split('—')[0].trim() + (form.title.includes('—') ? ' —' + form.title.split('—')[1] : ''),
+        formId: form.id
+      });
+      // checkbox: expandir en variables binarias
+      if (type === 'checkbox' && opts) {
+        opts.forEach(opt => {
+          const colName = name + '__' + opt.replace(/[^a-zA-Z0-9]/g, '_').replace(/_+/g, '_').replace(/^_|_$/, '');
+          if (!seen.has(colName)) {
+            seen.add(colName);
+            dict.push({
+              variable: colName,
+              etiqueta: label + ' — ' + opt,
+              tipo: 'binario (0/1)',
+              opciones: '0 = No seleccionado | 1 = Seleccionado',
+              requerida: req,
+              capa: capaMap[req] || 'B',
+              formulario: form.title.split('—')[0].trim(),
+              formId: form.id,
+              _checkboxParent: name,
+              _checkboxOpt: opt
+            });
+          }
+        });
+      }
+    });
+  });
+  return dict;
+}
+
+function exportExcelCompleto() {
+  const patients = Object.values(DB.patients || {});
+  if (!patients.length) { showToast('Sin pacientes para exportar', 'error'); return; }
+
+  const wb = XLSX.utils.book_new();
+  const fecha = new Date().toISOString().slice(0, 10);
+
+  // ── Helpers de estilo ────────────────────────────────────────────
+  const styleHeader = { font: { bold: true, color: { rgb: 'FFFFFF' }, name: 'Arial', sz: 11 }, fill: { fgColor: { rgb: '0A2540' } }, alignment: { horizontal: 'center', vertical: 'center', wrapText: true }, border: { bottom: { style: 'thin', color: { rgb: 'CCCCCC' } } } };
+  const styleSubHeader = { font: { bold: true, name: 'Arial', sz: 10, color: { rgb: '0A2540' } }, fill: { fgColor: { rgb: 'DCE6F1' } }, alignment: { horizontal: 'left', vertical: 'center' } };
+  const styleObl = { font: { bold: true, name: 'Arial', sz: 10 }, fill: { fgColor: { rgb: 'FFE0E0' } } };
+  const styleData = { font: { name: 'Arial', sz: 10 }, alignment: { vertical: 'center' } };
+  const styleNum  = { font: { name: 'Arial', sz: 10 }, alignment: { horizontal: 'center', vertical: 'center' } };
+  const styleBin  = { font: { name: 'Arial', sz: 10 }, alignment: { horizontal: 'center', vertical: 'center' }, fill: { fgColor: { rgb: 'F0F7FF' } } };
+
+  function applyStyle(ws, cellAddr, style) {
+    if (!ws[cellAddr]) return;
+    ws[cellAddr].s = style;
+  }
+
+  // ── HOJA 1: INSTRUCCIONES ────────────────────────────────────────
+  const instrData = [
+    ['REGISTRO RENHIA — Instrucciones de uso'],
+    ['Versión exportada: ' + fecha + '  ·  Grupo de Encefalopatía Neonatal · CEFEN · SAP'],
+    [''],
+    ['ESTRUCTURA DEL LIBRO'],
+    ['Hoja', 'Contenido'],
+    ['1. Instrucciones', 'Esta hoja'],
+    ['2. Base_datos', 'Una fila por paciente · todas las variables · lista para Stata/R/SPSS'],
+    ['3. Diccionario', 'Nombre, etiqueta, tipo y valores válidos de cada variable'],
+    ['4. Perinatales', 'F1 — Datos perinatales (formato registro)'],
+    ['5. Reanimacion', 'F2 — Reanimación'],
+    ['6. Diagnostico_EHI', 'F3 — Diagnóstico de EHI'],
+    ['7. Hipotermia', 'F4 — Hipotermia terapéutica'],
+    ['8. Evolucion_UCIN', 'F5 — Evolución en UCIN'],
+    ['9. Neuroimagenes', 'F6 — Neuroimágenes'],
+    ['10. Alta', 'F7 — Alta del paciente'],
+    ['11. Seguimiento', 'F8 — Seguimiento longitudinal (todas las edades)'],
+    ['12. Resumen', 'Indicadores clave del centro'],
+    [''],
+    ['CONVENCIONES DE CODIFICACIÓN (para análisis estadístico)'],
+    ['Tipo de variable', 'Codificación en Base_datos'],
+    ['Sí / No', '1 = Sí · 0 = No'],
+    ['Checkbox múltiple', 'Una variable binaria (0/1) por opción · nombre: variable_opcion'],
+    ['Categórica (select)', 'Texto tal cual · ver etiquetas en hoja Diccionario'],
+    ['Numérica', 'Valor numérico'],
+    ['Fecha/hora', 'ISO 8601 (YYYY-MM-DDTHH:MM)'],
+    ['Vacío', 'Celda vacía = dato no cargado'],
+    [''],
+    ['VARIABLES OBLIGATORIAS (resaltadas en rojo en cada hoja)'],
+    ['edad_gestacional, peso_nacer, sexo, ph_cordon, be, apgar_1, apgar_5'],
+    ['sarnat (calculado), severidad_ehi_final, ht_realizada, sobrevida_alta'],
+    [''],
+    ['COMPATIBILIDAD STATA'],
+    ['· Todos los nombres de variable: minúsculas, sin tildes, solo a-z 0-9 _  (max 32 chars)'],
+    ['· Sí/No codificados como 1/0 — definir value labels en Stata'],
+    ['· Checkboxes expandidos como variables binarias independientes'],
+    ['· Importar con: import delimited usando renhia_stata_YYYY-MM-DD.csv'],
+  ];
+  const wsInstr = XLSX.utils.aoa_to_sheet(instrData);
+  wsInstr['!cols'] = [{ wch: 35 }, { wch: 70 }];
+  wsInstr['!merges'] = [{ s: { r: 0, c: 0 }, e: { r: 0, c: 1 } }, { s: { r: 1, c: 0 }, e: { r: 1, c: 1 } }];
+  XLSX.utils.book_append_sheet(wb, wsInstr, 'Instrucciones');
+
+  // ── HOJA 2: BASE DE DATOS (Stata-ready, una fila por paciente) ──
+  const dict = buildDiccionario();
+  const cols = dict.map(d => d.varname);
+  const labelRow = dict.map(d => d.etiqueta);
+  const tipoRow  = dict.map(d => d.tipo);
+
+  const dataRows = patients.map(p => {
+    const flat = flatStata(p);
+    return cols.map(c => flat[c] ?? '');
+  });
+
+  const ws2data = [labelRow, cols, ...dataRows];
+  const ws2 = XLSX.utils.aoa_to_sheet(ws2data);
+
+  // Anchos de columna
+  ws2['!cols'] = cols.map((c, i) => ({
+    wch: Math.min(40, Math.max(14, (labelRow[i] || c).length * 0.85 + 2))
+  }));
+  // Congelar 2 filas de encabezado + columna id
+  ws2['!freeze'] = { xSplit: 1, ySplit: 2 };
+
+  XLSX.utils.book_append_sheet(wb, ws2, 'Base_datos');
+
+  // ── HOJA 3: DICCIONARIO DE VARIABLES ────────────────────────────
+  const dictHeaders = ['Variable (Stata)', 'Etiqueta completa', 'Tipo', 'Valores válidos / Rango', 'Formulario', 'Requerida'];
+  const dictRows = dict.map(d => [d.varname, d.etiqueta, d.tipo, d.valores, d.formulario, d.requerida]);
+  const ws3 = XLSX.utils.aoa_to_sheet([dictHeaders, ...dictRows]);
+  ws3['!cols'] = [{ wch: 36 }, { wch: 52 }, { wch: 14 }, { wch: 60 }, { wch: 28 }, { wch: 10 }];
+  ws3['!freeze'] = { xSplit: 0, ySplit: 1 };
+  XLSX.utils.book_append_sheet(wb, ws3, 'Diccionario');
+
+  // ── Función auxiliar: hoja por formulario ────────────────────────
+  function addFormSheet(sheetName, formId, formTitle) {
+    const form = FORMS.find(f => f.id === formId);
+    if (!form) return;
+    const fields = [];
+    form.sections.forEach(sec => {
+      sec[1].forEach(([name, label, type, opts, req]) => {
+        if (name === 'id_paciente') return;
+        fields.push({ name, label, type, opts, req });
+      });
+    });
+
+    const headers = ['id_paciente', ...fields.map(f => f.name)];
+    const labels  = ['ID RENHIA',   ...fields.map(f => f.label)];
+    const reqs    = ['OBL',         ...fields.map(f => f.req === 'obligatoria' ? 'OBL' : f.req === 'recomendada' ? 'REC' : 'COND')];
+
+    const rows = patients.map(p => {
+      const d = p[formId] || {};
+      return [
+        p.id_paciente || '',
+        ...fields.map(f => {
+          if (f.type === 'checkbox' && f.opts) {
+            const raw = String(d[f.name] || '');
+            return raw.split('|').map(s => s.trim()).filter(Boolean).join('; ');
+          }
+          return d[f.name] ?? '';
+        })
+      ];
+    });
+
+    const sheetData = [labels, reqs, headers, ...rows];
+    const ws = XLSX.utils.aoa_to_sheet(sheetData);
+    ws['!cols'] = headers.map((h, i) => ({
+      wch: Math.min(40, Math.max(14, (labels[i] || h).length * 0.85 + 2))
+    }));
+    ws['!freeze'] = { xSplit: 1, ySplit: 3 };
+    XLSX.utils.book_append_sheet(wb, ws, sheetName);
+  }
+
+  addFormSheet('Perinatales',     'f1', 'F1 — Datos perinatales');
+  addFormSheet('Reanimacion',     'f2', 'F2 — Reanimación');
+  addFormSheet('Diagnostico_EHI', 'f3', 'F3 — Diagnóstico EHI');
+  addFormSheet('Hipotermia',      'f4', 'F4 — Hipotermia terapéutica');
+  addFormSheet('Evolucion_UCIN',  'f5', 'F5 — Evolución UCIN');
+  addFormSheet('Neuroimagenes',   'f6', 'F6 — Neuroimágenes');
+  addFormSheet('Alta',            'f7', 'F7 — Alta');
+
+  // ── HOJA: SEGUIMIENTO (todas las edades, una fila por paciente-edad) ──
+  const segFields = [];
+  SEG_CAMPOS.forEach(sec => sec.fields.forEach(([name, label, type, opts, req]) => {
+    if (name !== 'id_paciente') segFields.push({ name, label, type, opts, req });
+  }));
+
+  const segHeaders = ['id_paciente', 'edad_seguimiento_key', 'edad_meses', ...segFields.map(f => f.name)];
+  const segLabels  = ['ID RENHIA',   'Clave edad',           'Edad (meses)', ...segFields.map(f => f.label)];
+  const segReqs    = ['OBL',         '',                     '', ...segFields.map(f => f.req === 'obligatoria' ? 'OBL' : f.req === 'recomendada' ? 'REC' : 'COND')];
+
+  const segRows = [];
+  patients.forEach(p => {
+    SEG_EDADES.forEach(e => {
+      const d = p[e.key] || {};
+      if (!p[e.key]) return; // solo si hay datos
+      segRows.push([
+        p.id_paciente || '',
+        e.key,
+        e.label,
+        ...segFields.map(f => {
+          if (f.type === 'checkbox' && f.opts) {
+            const raw = String(d[f.name] || '');
+            return raw.split('|').map(s => s.trim()).filter(Boolean).join('; ');
+          }
+          return d[f.name] ?? '';
+        })
+      ]);
+    });
+  });
+
+  const wsSeg = XLSX.utils.aoa_to_sheet([segLabels, segReqs, segHeaders, ...segRows]);
+  wsSeg['!cols'] = segHeaders.map((h, i) => ({
+    wch: Math.min(40, Math.max(14, (segLabels[i] || h).length * 0.85 + 2))
+  }));
+  wsSeg['!freeze'] = { xSplit: 1, ySplit: 3 };
+  XLSX.utils.book_append_sheet(wb, wsSeg, 'Seguimiento');
+
+  // ── HOJA: RESUMEN ────────────────────────────────────────────────
+  const ps = patients;
+  const n  = ps.length;
+  const pct = (k) => n > 0 ? Math.round(k / n * 100) + '%' : '—';
+
+  const resumenData = [
+    ['RESUMEN RENHIA — Indicadores clave del centro'],
+    ['Generado: ' + new Date().toLocaleString('es-AR') + '  ·  Centro: ' + (DB.admin?.nombre || '—')],
+    [''],
+    ['INDICADOR', 'N', '% del total'],
+    ['Total pacientes', n, '100%'],
+    ['Etapa 1 completa (F1–F7)', ps.filter(etapa1Completa).length, pct(ps.filter(etapa1Completa).length)],
+    [''],
+    ['DATOS PERINATALES', '', ''],
+    ['Inborn',     ps.filter(p => p.f1?.condicion_nacimiento === 'Inborn').length,  pct(ps.filter(p => p.f1?.condicion_nacimiento === 'Inborn').length)],
+    ['Outborn',    ps.filter(p => p.f1?.condicion_nacimiento === 'Outborn').length, pct(ps.filter(p => p.f1?.condicion_nacimiento === 'Outborn').length)],
+    ['Parto vaginal',          ps.filter(p => p.f1?.tipo_parto === 'Vaginal').length, pct(ps.filter(p => p.f1?.tipo_parto === 'Vaginal').length)],
+    ['Cesárea de emergencia',  ps.filter(p => p.f1?.tipo_parto === 'Cesárea de emergencia').length, pct(ps.filter(p => p.f1?.tipo_parto === 'Cesárea de emergencia').length)],
+    [''],
+    ['REANIMACIÓN', '', ''],
+    ['VPP realizada',            ps.filter(p => p.f2?.vpp === 'Sí').length, pct(ps.filter(p => p.f2?.vpp === 'Sí').length)],
+    ['Intubación endotraqueal',  ps.filter(p => p.f2?.intubacion === 'Sí').length, pct(ps.filter(p => p.f2?.intubacion === 'Sí').length)],
+    ['Compresiones torácicas',   ps.filter(p => p.f2?.compresiones_toracicas === 'Sí').length, pct(ps.filter(p => p.f2?.compresiones_toracicas === 'Sí').length)],
+    ['Adrenalina',               ps.filter(p => p.f2?.adrenalina === 'Sí').length, pct(ps.filter(p => p.f2?.adrenalina === 'Sí').length)],
+    [''],
+    ['EHI — CLASIFICACIÓN', '', ''],
+    ['EHI leve',     ps.filter(p => p.f3?.severidad_ehi_final === 'Leve').length,     pct(ps.filter(p => p.f3?.severidad_ehi_final === 'Leve').length)],
+    ['EHI moderada', ps.filter(p => p.f3?.severidad_ehi_final === 'Moderado').length, pct(ps.filter(p => p.f3?.severidad_ehi_final === 'Moderado').length)],
+    ['EHI grave',    ps.filter(p => p.f3?.severidad_ehi_final === 'Grave').length,    pct(ps.filter(p => p.f3?.severidad_ehi_final === 'Grave').length)],
+    ['Convulsiones clínicas',    ps.filter(p => p.f3?.convulsiones_clinicas === 'Sí').length, pct(ps.filter(p => p.f3?.convulsiones_clinicas === 'Sí').length)],
+    [''],
+    ['HIPOTERMIA TERAPÉUTICA', '', ''],
+    ['Candidatos a HT',          ps.filter(p => p.f4?.candidato_ht === 'Sí').length, pct(ps.filter(p => p.f4?.candidato_ht === 'Sí').length)],
+    ['HT realizada',             ps.filter(p => p.f4?.ht_realizada === 'Sí').length, pct(ps.filter(p => p.f4?.ht_realizada === 'Sí').length)],
+    ['HT inicio ≤6h',            ps.filter(p => p.f4?.tiempo_a_ht && Number(p.f4.tiempo_a_ht) <= 360).length, pct(ps.filter(p => p.f4?.tiempo_a_ht && Number(p.f4.tiempo_a_ht) <= 360).length)],
+    ['Hipotermia corporal total', ps.filter(p => p.f4?.tipo_ht === 'Corporal total').length, pct(ps.filter(p => p.f4?.tipo_ht === 'Corporal total').length)],
+    [''],
+    ['OUTCOME AL ALTA', '', ''],
+    ['Sobrevida (Vivo)',           ps.filter(p => p.f7?.sobrevida_alta === 'Vivo').length,     pct(ps.filter(p => p.f7?.sobrevida_alta === 'Vivo').length)],
+    ['Fallecidos',                 ps.filter(p => p.f7?.sobrevida_alta === 'Fallecido').length, pct(ps.filter(p => p.f7?.sobrevida_alta === 'Fallecido').length)],
+    ['Estado neurológico normal',  ps.filter(p => p.f7?.estado_neurologico_alta === 'Normal').length, pct(ps.filter(p => p.f7?.estado_neurologico_alta === 'Normal').length)],
+    [''],
+    ['SEGUIMIENTO', '', ''],
+    ['Con algún seguimiento registrado', ps.filter(p => SEG_EDADES.some(e => p[e.key]?._saved_at)).length, pct(ps.filter(p => SEG_EDADES.some(e => p[e.key]?._saved_at)).length)],
+    ...SEG_EDADES.map(e => [
+      'Seguimiento ' + e.label + ' meses',
+      ps.filter(p => p[e.key]?._saved_at).length,
+      pct(ps.filter(p => p[e.key]?._saved_at).length)
+    ]),
+  ];
+
+  const wsRes = XLSX.utils.aoa_to_sheet(resumenData);
+  wsRes['!cols'] = [{ wch: 48 }, { wch: 10 }, { wch: 14 }];
+  wsRes['!merges'] = [{ s: { r: 0, c: 0 }, e: { r: 0, c: 2 } }, { s: { r: 1, c: 0 }, e: { r: 1, c: 2 } }];
+  XLSX.utils.book_append_sheet(wb, wsRes, 'Resumen');
+
+  XLSX.writeFile(wb, 'RENHIA_' + (DB.admin?.nombre || 'centro').replace(/\s+/g,'_') + '_' + fecha + '.xlsx');
+  showToast('Excel exportado — ' + patients.length + ' pacientes · ' + dict.length + ' variables');
+}
+
+// ── Excel de un paciente individual ─────────────────────────────
+function exportExcelPaciente(patientId) {
+  const p = DB.patients[patientId];
+  if (!p) { showToast('Paciente no encontrado', 'error'); return; }
+  // Exportar DB temporal con solo ese paciente
+  const oldDB = DB;
+  const tempPatients = { [patientId]: p };
+  DB = { patients: tempPatients, admin: DB.admin };
+  exportExcelCompleto();
+  DB = oldDB;
+}
+
+
+// ─── INIT ────────────────────────────────────────────────────────
+renderForms();
+loadAdmin();
+renderDashboard();
+renderPatients();
+renderHomePanel();
+$('ptCount').textContent = Object.keys(DB.patients).length;
+// Registros — renderizar solo si la sección está activa al inicio
+if (document.getElementById('registros')?.classList.contains('active')) renderRegistros();
+</script>
+</body>
+</html>
